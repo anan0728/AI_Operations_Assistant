@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智能客服 - Veimia 官方客服</title>
+  <style>
+    /* ===== 基础重置与变量 ===== */
+    :root {
+      --primary: #2563eb;          /* 主色 */
+      --primary-light: #eff6ff;    /* 浅蓝背景 */
+      --bg: #f2f3f5;               /* 页面背景 */
+      --white: #ffffff;
+      --text: #1f2937;             /* 主文字 */
+      --text-secondary: #6b7280;   /* 次要文字 */
+      --border: #e5e7eb;           /* 边框 */
+      --ai-bubble: #ffffff;        /* AI气泡 */
+      --user-bubble: #2563eb;      /* 用户气泡 */
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== 移动端容器：桌面端居中窄栏，模拟手机窗口 ===== */
+    .app-container {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: var(--white);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (min-width: 481px) {
+      .app-container {
+        height: 96vh;
+        margin-top: 2vh;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+    }
+
+    /* ===== 品牌头部 ===== */
+    .brand-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--white);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .brand-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+    }
+
+    /* ===== 对话区 ===== */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      background-color: #f8f9fa;
+      scroll-behavior: smooth;
+    }
+
+    /* 空状态提示 */
+    .welcome-tip {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* 消息行 */
+    .message-row {
+      display: flex;
+      margin-bottom: 16px;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.ai {
+      justify-content: flex-start;
+    }
+
+    /* AI头像 */
+    .ai-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 14px;
+      margin-right: 10px;
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
+
+    /* 气泡容器 */
+    .bubble-wrap {
+      max-width: 76%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bubble-wrap.user {
+      align-items: flex-end;
+    }
+
+    /* 消息气泡 */
+    .bubble {
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: break-word;
+      box-shadow: var(--shadow);
+    }
+
+    .bubble.user {
+      background-color: var(--user-bubble);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.ai {
+      background-color: var(--ai-bubble);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* 出处标签 */
+    .source-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background-color: rgba(0, 0, 0, 0.03);
+      padding: 2px 8px;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    /* 反馈区 */
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      padding-left: 2px;
+    }
+
+    .feedback-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--text-secondary);
+      padding: 2px;
+      transition: transform 0.15s ease;
+    }
+
+    .feedback-btn:active {
+      transform: scale(1.15);
+    }
+
+    .feedback-btn:hover {
+      color: var(--primary);
+    }
+
+    .feedback-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .transfer-btn {
+      margin-left: 4px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .transfer-btn:active {
+      opacity: 0.8;
+    }
+
+    /* 转人工提示气泡 */
+    .transfer-notice {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background-color: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #9a3412;
+      line-height: 1.5;
+    }
+
+    /* ===== 快捷问题 ===== */
+    .quick-questions {
+      flex-shrink: 0;
+      padding: 10px 16px 6px;
+      background-color: var(--white);
+      border-top: 1px solid var(--border);
+    }
+
+    /* 内部 flex 容器，宽度不足时自动换行，保证所有按钮都能看见 */
+    .quick-questions-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-chip {
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--text);
+      background-color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .quick-chip:active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ===== 底部输入区 ===== */
+    .input-area {
+      flex-shrink: 0;
+      padding: 8px 16px 16px;
+      background-color: var(--white);
+      border-top: 1px solid var(--border);
+    }
+
+    .input-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-field {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 14px;
+      color: var(--text);
+      background-color: #f3f4f6;
+      border: 1px solid transparent;
+      border-radius: 21px;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .input-field:focus {
+      background-color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: var(--white);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      background-color: #bfdbfe;
+      cursor: not-allowed;
+    }
+
+    .send-btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    /* ===== 页面底部演示入口 ===== */
+    .footer-demo {
+      flex-shrink: 0;
+      padding: 8px 16px 12px;
+      background-color: var(--white);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-demo a {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: underline;
+    }
+
+    .footer-demo p {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    /* ===== 加载动画 ===== */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 16px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 品牌头部 -->
+    <header class="brand-header">
+      <div class="brand-left">
+        <div class="brand-avatar">V</div>
+        <div>
+          <div class="brand-name">Veimia 官方客服</div>
+          <div class="brand-status">
+            <span class="status-dot"></span>
+            <span>多语言客服在线</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 对话区 -->
+    <main class="chat-area" id="chatArea">
+      <div class="welcome-tip">AI客服为您服务，复杂问题可转人工</div>
+      <!-- 预置历史对话与后续消息将渲染在这里 -->
+    </main>
+
+    <!-- 快捷问题 -->
+    <section class="quick-questions" id="quickQuestions">
+      <div class="quick-questions-inner">
+        <button class="quick-chip" data-question="多久发货">多久发货</button>
+        <button class="quick-chip" data-question="怎么查订单物流">怎么查订单物流</button>
+        <button class="quick-chip" data-question="尺码怎么选">尺码怎么选</button>
+        <button class="quick-chip" data-question="能退换货吗">能退换货吗</button>
+        <button class="quick-chip" data-question="支持哪些支付方式">支持哪些支付方式</button>
+        <button class="quick-chip" data-question="关税谁承担">关税谁承担</button>
+        <button class="quick-chip" data-question="邮到美国要多久">邮到美国要多久</button>
+        <button class="quick-chip" data-question="洗护免费吗">免费洗护吗</button>
+      </div>
+    </section>
+
+    <!-- 底部输入区 -->
+    <section class="input-area">
+      <div class="input-hint">AI客服自动回复，复杂问题可转人工</div>
+      <div class="input-box">
+        <input
+          type="text"
+          class="input-field"
+          id="messageInput"
+          placeholder="请输入您的问题..."
+          autocomplete="off"
+        />
+        <button class="send-btn" id="sendBtn" aria-label="发送">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 演示入口 -->
+    <footer class="footer-demo">
+      <a href="index.html">运营端入口（演示）</a>
+      <p>演示入口 · 实际场景中客户端与运营端相互独立，顾客无法进入运营后台</p>
+      <p id="modelModeNote">当前演示模式：离线演示</p>
+    </footer>
+  </div>
+
+  <script>
+    /* ============================================================
+       顾客端智能客服窗口
+       职责：回答顾客问题、收集满意度、转人工
+       注意：不暴露任何运营端功能入口
+       ============================================================ */
+
+    // ===== 一、知识库数据（生产环境应由运营端统一管理） =====
+
+    /**
+     * 高频FAQ：规则精确匹配
+     * 命中后直接返回标准答案，不调用大模型，保证速度与一致性
+     */
+const FAQ_RULES = [
+  {
+    keywords: ['发货', '多久发', '什么时候发', 'ship', 'shipping'],
+    answer: '下单后48小时内发货（工作日），节假日顺延。',
+    source: '物流配送'
+  },
+  {
+    keywords: ['多久到', '几天到', '物流', '时效', 'delivery', 'arrive'],
+    answer: '物流时效：东南亚5-8天，欧美7-15天，以当地物流为准。',
+    source: '物流配送'
+  },
+  {
+    keywords: ['联系', '邮箱', '客服', 'contact', 'email'],
+    answer: '客服邮箱：support@veimia.com，工作日2小时内回复。',
+    source: '客服联系'
+  }
+];
+
+    /**
+     * 长尾知识库：用于关键词检索 + LLM生成
+     * 生产环境应使用 embedding + 向量数据库进行语义检索
+     */
+const KNOWLEDGE_BASE = [
+  {
+    doc: '物流配送',
+    chunks: [
+      '发货时效：下单后48小时内发货，节假日顺延。',
+      '物流时效：东南亚5-8天，欧美7-15天，以当地物流为准。',
+      '订单查询：可在官网订单页输入订单号查询物流轨迹。'
+    ],
+    keywords: ['发货', '物流', '多久到', '订单', '查询', '轨迹']
+  },
+  {
+    doc: '退换货政策',
+    chunks: [
+      '退换货：签收7天内可申请退换，质量问题我们承担运费。',
+      '退款时效：退款将在1-5个工作日内原路退回。'
+    ],
+    keywords: ['退换', '退货', '退款', '换货', '质量问题']
+  },
+  {
+    doc: '订单查询与修改',
+    chunks: [
+      '改地址：未发货前可联系客服修改收货地址。',
+      '取消订单：未发货前可申请取消，已发货需走退换货流程。'
+    ],
+    keywords: ['改地址', '取消', '修改', '地址', '订单']
+  },
+  {
+    doc: '商品信息',
+    chunks: [
+      '尺码选择：亚洲版偏小，建议选大一码，详情页有完整尺码表。',
+      '材质：冰丝透气面料，无痕设计，无钢圈。',
+      '洗护：建议手洗或使用洗衣袋机洗，避免高温烘干。'
+    ],
+    keywords: ['尺码', '材质', '面料', '洗护', '颜色', '内衣']
+  },
+  {
+    doc: '支付与关税',
+    chunks: [
+      '支付方式：支持Visa、Mastercard、PayPal及本地支付。',
+      '关税：部分国家需买家承担进口关税，以当地政策为准。'
+    ],
+    keywords: ['支付', '关税', '信用卡', 'paypal', 'visa', 'mastercard']
+  }
+];
+
+    // ===== 二、DOM 元素引用 =====
+    const chatArea = document.getElementById('chatArea');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const quickQuestions = document.getElementById('quickQuestions');
+
+    // ===== 三、工具函数 =====
+
+    /**
+     * 滚动对话区到底部
+     */
+    function scrollToBottom() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    /**
+     * 读取运营端配置（顾客不可见，JS内部自动生效）
+     * 配置项：modelEnabled、apiKey、apiUrl、modelName、embedProvider、embedApiUrl、embedModel、embedApiKey
+     * 未配置或配置不完整时走降级逻辑
+     */
+    function loadSettings() {
+      try {
+        const raw = sessionStorage.getItem('ai_merchant_settings');
+        if (!raw) return null;
+        const settings = JSON.parse(raw);
+        return {
+          modelEnabled: settings.modelEnabled !== false,
+          apiKey: settings.apiKey || settings.deepseekKey || settings.modelApiKey || '',
+          apiUrl: normalizeApiUrl(settings.apiUrl || settings.baseUrl || settings.apiBaseUrl || 'https://api.deepseek.com'),
+          modelName: settings.modelName || settings.model || 'deepseek-chat',
+          embedProvider: settings.embedProvider || 'zhipu',
+          embedApiUrl: normalizeEmbedApiUrl(settings.embedApiUrl || 'https://open.bigmodel.cn/api/paas/v4'),
+          embedModel: settings.embedModel || 'embedding-3',
+          embedApiKey: settings.embedApiKey || ''
+        };
+      } catch (e) {
+        console.warn('读取运营端配置失败，使用降级策略', e);
+        return null;
+      }
+    }
+
+    /**
+     * 统一对话 API 地址格式，自动补全 /v1 路径
+     * 运营端保存的 apiUrl 可能是 https://api.deepseek.com（不带 /v1）
+     */
+    function normalizeApiUrl(url) {
+      url = (url || '').trim();
+      if (!url) return 'https://api.deepseek.com/v1';
+      // 已包含 /v1 结尾则不再追加
+      if (url.endsWith('/v1')) return url;
+      // 去除末尾斜杠后追加 /v1
+      return url.replace(/\/+$/, '') + '/v1';
+    }
+
+    /**
+     * 统一 Embedding API 地址格式，去除末尾多余斜杠
+     * 运营端预设：智谱 https://open.bigmodel.cn/api/paas/v4，硅基流动 https://api.siliconflow.cn/v1
+     */
+    function normalizeEmbedApiUrl(url) {
+      return (url || '').trim().replace(/\/+$/, '');
+    }
+
+    const settings = loadSettings();
+
+    /**
+     * 更新底部演示模式说明（给顾客端面试官看的内部信息）
+     * 顾客不可见运营端模型状态，仅作为演示标识放在底部
+     */
+    function updateModelModeNote() {
+      const note = document.getElementById('modelModeNote');
+      const enabled = settings && settings.modelEnabled !== false;
+      const hasKey = !!(settings && settings.apiKey);
+
+      if (!enabled) {
+        note.textContent = '当前演示模式：模型已断开';
+      } else if (hasKey) {
+        note.textContent = '当前演示模式：在线AI';
+      } else {
+        note.textContent = '当前演示模式：离线演示';
+      }
+    }
+
+    updateModelModeNote();
+
+    // 页面加载后预计算知识库向量（异步，不阻塞 UI）
+    precomputeKnowledgeEmbeddings();
+
+    // ===== 四、消息渲染 =====
+
+    /**
+     * 渲染一条用户消息
+     */
+    function renderUserMessage(text) {
+      const row = document.createElement('div');
+      row.className = 'message-row user';
+      row.innerHTML = `
+        <div class="bubble-wrap user">
+          <div class="bubble user">${escapeHtml(text)}</div>
+        </div>
+      `;
+      chatArea.appendChild(row);
+      scrollToBottom();
+    }
+
+    /**
+     * 渲染一条AI消息（含出处标签与满意度反馈）
+     * 返回该消息行的DOM引用，便于后续追加“转人工”等提示
+     */
+    function renderAIMessage(text, source, isStandard = false) {
+      const row = document.createElement('div');
+      row.className = 'message-row ai';
+
+      const sourceLabel = source
+        ? `<span class="source-tag">${isStandard ? '标准答案 · ' : ''}出处：${escapeHtml(source)}</span>`
+        : '';
+
+      row.innerHTML = `
+        <div class="ai-avatar">AI</div>
+        <div class="bubble-wrap ai">
+          <div class="bubble ai">${escapeHtml(text)}</div>
+          ${sourceLabel}
+          <div class="feedback-bar">
+            <button class="feedback-btn" data-type="up" title="有用">👍</button>
+            <button class="feedback-btn" data-type="down" title="无用">👎</button>
+            <span class="feedback-hint" data-role="hint"></span>
+          </div>
+        </div>
+      `;
+
+      // 绑定反馈按钮事件
+      bindFeedbackEvents(row);
+      chatArea.appendChild(row);
+      scrollToBottom();
+      return row;
+    }
+
+    /**
+     * 渲染“正在输入”提示
+     */
+    function renderTyping() {
+      const row = document.createElement('div');
+      row.className = 'message-row ai';
+      row.id = 'typingIndicator';
+      row.innerHTML = `
+        <div class="ai-avatar">AI</div>
+        <div class="bubble-wrap ai">
+          <div class="bubble ai">
+            <div class="typing-indicator">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      chatArea.appendChild(row);
+      scrollToBottom();
+    }
+
+    /**
+     * 移除“正在输入”提示
+     */
+    function removeTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    /**
+     * 绑定满意度反馈事件
+     */
+    function bindFeedbackEvents(row) {
+      const btns = row.querySelectorAll('.feedback-btn');
+      const hint = row.querySelector('[data-role="hint"]');
+
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+
+          // 禁用两个反馈按钮，避免重复提交
+          btns.forEach(b => {
+            b.disabled = true;
+            b.style.opacity = type === b.dataset.type ? '1' : '0.4';
+          });
+
+          if (type === 'up') {
+            hint.textContent = '已记录，谢谢反馈';
+          } else {
+            hint.innerHTML = `是否转人工？<button class="transfer-btn" data-action="transfer">转人工</button>`;
+            const transferBtn = hint.querySelector('[data-action="transfer"]');
+            transferBtn.addEventListener('click', () => {
+              renderTransferNotice(row);
+              transferBtn.disabled = true;
+              transferBtn.textContent = '已转接';
+            });
+          }
+        });
+      });
+    }
+
+    /**
+     * 在AI消息下方追加转人工提示
+     */
+    function renderTransferNotice(row) {
+      const wrap = row.querySelector('.bubble-wrap.ai');
+      const notice = document.createElement('div');
+      notice.className = 'transfer-notice';
+      notice.textContent = '已为您转接人工客服，请稍候，人工客服接入前可继续留言。';
+      wrap.appendChild(notice);
+      scrollToBottom();
+    }
+
+    /**
+     * HTML转义，防止XSS
+     */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ===== 五、RAG 检索与回答逻辑 =====
+
+    // 知识库片段向量缓存（页面加载时预计算）
+    let knowledgeEmbeddings = [];
+
+    /**
+     * FAQ精确匹配
+     * 命中后直接返回标准答案，不调用大模型，保证速度与一致性
+     */
+    function matchFAQ(question) {
+      const q = question.toLowerCase();
+      for (const rule of FAQ_RULES) {
+        const matched = rule.keywords.some(kw => q.includes(kw.toLowerCase()));
+        if (matched) {
+          return { answer: rule.answer, source: rule.source };
+        }
+      }
+      return null;
+    }
+
+    /**
+     * 调用 Embedding API 获取文本向量
+     * 支持批量输入（字符串数组），返回向量数组
+     * 格式兼容 OpenAI /embeddings 接口：{ model, input } -> data[{index, embedding}]
+     */
+    async function callEmbeddingAPI(texts) {
+      if (!Array.isArray(texts)) texts = [texts];
+      if (!settings || !settings.embedApiKey || !settings.embedApiUrl) return null;
+
+      const response = await fetch(`${settings.embedApiUrl}/embeddings`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${settings.embedApiKey}`
+        },
+        body: JSON.stringify({
+          model: settings.embedModel,
+          input: texts
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Embedding API 请求失败：${response.status}`);
+      }
+
+      const data = await response.json();
+      // 按 index 排序后返回 embedding 数组，确保与输入顺序一致
+      const items = (data.data || []).sort((a, b) => (a.index || 0) - (b.index || 0));
+      return items.map(item => item.embedding);
+    }
+
+    /**
+     * 余弦相似度：计算两个向量之间的夹角余弦
+     * 值域 [-1, 1]，语义越接近越接近 1
+     */
+    function cosineSimilarity(a, b) {
+      if (!a || !b || a.length !== b.length) return 0;
+      let dot = 0, normA = 0, normB = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        normA += a[i] * a[i];
+        normB += b[i] * b[i];
+      }
+      if (normA === 0 || normB === 0) return 0;
+      return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+    }
+
+    /**
+     * 页面加载时预计算知识库所有片段的向量
+     * 未配置 embedApiKey 或调用失败时保持为空，后续自动降级关键词检索
+     */
+    async function precomputeKnowledgeEmbeddings() {
+      if (!settings || !settings.embedApiKey) {
+        console.log('未配置 Embedding API Key，使用关键词检索');
+        return;
+      }
+
+      const allChunks = [];
+      KNOWLEDGE_BASE.forEach(doc => {
+        doc.chunks.forEach(chunk => {
+          allChunks.push({ doc: doc.doc, chunk });
+        });
+      });
+
+      try {
+        const vectors = await callEmbeddingAPI(allChunks.map(item => item.chunk));
+        if (vectors && vectors.length === allChunks.length) {
+          knowledgeEmbeddings = allChunks.map((item, i) => ({
+            doc: item.doc,
+            chunk: item.chunk,
+            vector: vectors[i]
+          }));
+          console.log(`已预计算 ${knowledgeEmbeddings.length} 条知识片段 embedding`);
+        }
+      } catch (e) {
+        console.warn('Embedding 预计算失败，降级关键词检索', e);
+        knowledgeEmbeddings = [];
+      }
+    }
+
+    /**
+     * 关键词检索知识库（向量检索失败或未配置时的降级方案）
+     * 返回最相关的1-3条片段，附带文档名
+     */
+    function retrieveByKeyword(question) {
+      const q = question.toLowerCase();
+      const results = [];
+
+      for (const doc of KNOWLEDGE_BASE) {
+        // 问题命中了该文档的哪些关键词（这才是真正的“相关信号”）
+        const matchedKeywords = doc.keywords.filter(kw => q.includes(kw.toLowerCase()));
+        if (matchedKeywords.length === 0) continue;
+
+        for (const chunk of doc.chunks) {
+          // 片段得分 = 该片段中包含“问题命中关键词”的个数
+          // 片段里没有包含问题命中的关键词 → 与问题无关，直接跳过
+          const chunkScore = matchedKeywords.filter(kw => chunk.toLowerCase().includes(kw.toLowerCase())).length;
+          if (chunkScore === 0) continue;
+          results.push({
+            doc: doc.doc,
+            chunk: chunk,
+            score: matchedKeywords.length * 2 + chunkScore
+          });
+        }
+      }
+
+      // 按得分降序，取前3条
+      results.sort((a, b) => b.score - a.score);
+      return results.slice(0, 3);
+    }
+
+    /**
+     * 向量检索知识库
+     * 原理：问题文本 → embedding API 转成向量 → 与预存片段向量计算余弦相似度 → 取 Top-K
+     * 0.5 阈值用于过滤弱相关误召回（如'KTV'误匹配'包间'），保留语义强相关（如'停车'匹配'车位'）
+     * 最高相似度 < 0.5 视为未命中，返回空数组（触发转人工）
+     */
+    async function retrieveByVector(question) {
+      if (!settings || !settings.embedApiKey || knowledgeEmbeddings.length === 0) return null;
+
+      try {
+        const questionVectors = await callEmbeddingAPI([question]);
+        if (!questionVectors || questionVectors.length === 0) return null;
+        const questionVector = questionVectors[0];
+
+        const results = knowledgeEmbeddings.map(item => ({
+          doc: item.doc,
+          chunk: item.chunk,
+          score: cosineSimilarity(questionVector, item.vector)
+        }));
+
+        results.sort((a, b) => b.score - a.score);
+        const topScore = results[0]?.score || 0;
+
+        if (topScore < 0.5) {
+          return { chunks: [], mode: 'vector', belowThreshold: true };
+        }
+
+        return { chunks: results.slice(0, 3), mode: 'vector', belowThreshold: false };
+      } catch (e) {
+        console.warn('向量检索失败，降级关键词检索', e);
+        return null;
+      }
+    }
+
+    /**
+     * 统一检索入口：优先向量检索，失败或未配置则降级关键词检索
+     */
+    async function retrieveKnowledge(question) {
+      // 1. 优先向量检索（语义匹配）
+      const vectorResult = await retrieveByVector(question);
+      if (vectorResult) return vectorResult;
+
+      // 2. 降级关键词检索
+      const keywordChunks = retrieveByKeyword(question);
+      return { chunks: keywordChunks, mode: 'keyword', belowThreshold: false };
+    }
+
+    /**
+     * 调用 DeepSeek API（OpenAI 兼容格式）
+     */
+    async function callDeepSeek(question, retrievedChunks) {
+      const context = retrievedChunks
+        .map((item, i) => `[${i + 1}] ${item.doc}：${item.chunk}`)
+        .join('\n');
+
+      const messages = [
+        {
+          role: 'system',
+          content: '你是跨境电商品牌 Veimia 的智能客服助手，严格遵守以下规则：\n1. 只能逐字使用【知识片段】中明确写出的信息回答，禁止任何推断、补充、联想。\n2. 如果知识片段无法直接回答顾客的问题，必须且只能回复：这个问题我需要帮您转人工。\n3. 禁止输出知识片段中不存在的内容，即使你认为那个结论是正确的。'
+        },
+        {
+          role: 'user',
+          content: `【知识片段】\n${context}\n\n【顾客问题】${question}\n\n请基于知识片段回答，末尾标注出处（——出处：文档名），不超过100字。`
+        }
+      ];
+
+      const response = await fetch(`${settings.apiUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${settings.apiKey}`
+        },
+        body: JSON.stringify({
+          model: settings.modelName,
+          messages: messages,
+          temperature: 0.3,
+          max_tokens: 200
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`API请求失败：${response.status} ${errText}`);
+      }
+
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content || '';
+    }
+
+    /**
+     * 主回答流程
+     */
+    async function handleUserQuestion(question) {
+      renderUserMessage(question);
+      renderTyping();
+      sendBtn.disabled = true;
+      messageInput.disabled = true;
+
+      try {
+        // 1. FAQ精确匹配优先（规则层，不调 embedding、不调 LLM）
+        const faqAnswer = matchFAQ(question);
+        if (faqAnswer) {
+          await delay(400); // 模拟一点响应时间，体验更自然
+          removeTyping();
+          renderAIMessage(faqAnswer.answer, faqAnswer.source, true);
+          return;
+        }
+
+        // 2. 检索知识库（向量优先，降级关键词）
+        const retrieval = await retrieveKnowledge(question);
+
+        // 3. 检索为空直接转人工（关键词无命中 / 向量相似度低于阈值）
+        if (retrieval.chunks.length === 0) {
+          removeTyping();
+          const source = retrieval.mode === 'vector' ? '向量检索（未命中）' : '关键词检索（未命中）';
+          renderAIMessage('这个问题我需要帮您转人工，请稍候。', source);
+          return;
+        }
+
+        let answerText = '';
+        let sourceName = '';
+
+        // 4. 开关开启且已配置API Key时调用DeepSeek生成
+        if (settings && settings.modelEnabled && settings.apiKey) {
+          try {
+            answerText = await callDeepSeek(question, retrieval.chunks);
+
+            // 5. 对 LLM 生成结果做兜底校验，防止模型推断出知识片段外的否定结论
+            const validation = validateAnswer(answerText, retrieval.chunks);
+            if (!validation.valid) {
+              console.warn('LLM 回答未通过校验，改为转人工：', validation.reason);
+              answerText = '这个问题我需要帮您转人工，请稍候。';
+              sourceName = '生成内容校验未通过';
+            } else {
+              sourceName = extractSource(answerText) || retrieval.chunks[0].doc;
+            }
+          } catch (apiErr) {
+            console.warn('DeepSeek调用失败，降级为模板拼接', apiErr);
+            const fallback = buildFallbackAnswer(question, retrieval.chunks);
+            answerText = fallback.text;
+            sourceName = fallback.source;
+          }
+        } else {
+          // 5. 开关关闭、无API Key或调用失败时降级
+          const fallback = buildFallbackAnswer(question, retrieval.chunks);
+          answerText = fallback.text;
+          sourceName = fallback.source;
+        }
+
+        // 在来源处标注检索方式
+        const retrievalTag = retrieval.mode === 'vector' ? '向量检索' : '关键词检索';
+        sourceName = sourceName ? `${sourceName} · ${retrievalTag}` : retrievalTag;
+
+        removeTyping();
+        renderAIMessage(answerText, sourceName);
+      } catch (err) {
+        console.error('回答异常', err);
+        removeTyping();
+        renderAIMessage('这个问题我需要帮您转人工，请稍候。', '');
+      } finally {
+        sendBtn.disabled = false;
+        messageInput.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    /**
+     * 从模型回答中提取出处
+     */
+    function extractSource(text) {
+      const match = text.match(/——出处：(.+?)$/);
+      return match ? match[1].trim() : '';
+    }
+
+    /**
+     * 降级策略：根据检索结果模板拼接
+     * 调用前已确保 chunks 不为空
+     */
+    function buildFallbackAnswer(question, chunks) {
+      const top = chunks[0];
+      return {
+        text: `根据${top.doc}，${top.chunk}`,
+        source: top.doc
+      };
+    }
+
+    /**
+     * LLM 生成回答的兜底校验
+     * 防止模型基于常识推断出片段外的否定结论（如KTV问题回答"未提供KTV服务"）
+     * 检查回答中是否出现知识片段里不存在的否定性表述，出现则视为疑似编造，改回转人工
+     */
+    function validateAnswer(answer, chunks) {
+      const negativePatterns = ['未提供', '没有', '不提供', '不存在', '无法'];
+      const combinedChunks = chunks.map(c => c.chunk).join('');
+
+      for (const pattern of negativePatterns) {
+        if (answer.includes(pattern) && !combinedChunks.includes(pattern)) {
+          return { valid: false, reason: `回答包含片段外否定结论「${pattern}」` };
+        }
+      }
+
+      return { valid: true };
+    }
+
+    /**
+     * 延时工具函数
+     */
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // ===== 六、事件绑定 =====
+
+    // 发送按钮
+    sendBtn.addEventListener('click', () => {
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.value = '';
+      handleUserQuestion(text);
+    });
+
+    // 回车发送
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        sendBtn.click();
+      }
+    });
+
+    // 快捷问题
+    quickQuestions.addEventListener('click', (e) => {
+      if (e.target.classList.contains('quick-chip')) {
+        const question = e.target.dataset.question;
+        handleUserQuestion(question);
+      }
+    });
+
+    // ===== 七、初始化：渲染预置历史对话 =====
+function initChat() {
+  renderUserMessage('你们多久发货？');
+  renderAIMessage('下单后48小时内发货（工作日），节假日顺延。', '物流配送', true);
+  renderUserMessage('怎么查我的订单物流？');
+  renderAIMessage('可在官网订单页输入订单号查询物流轨迹，或联系在线客服协助查询。', '订单查询与修改');
+}
+
+    initChat();
+  </script>
+</body>
+</html>

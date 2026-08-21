@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI跨境运营助手 - 工作台</title>
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        /* ========== 基础重置与变量 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-lighter: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #06b6d4);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg-page);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--primary-lighter);
+            color: var(--primary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        .mode-badge.online {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .btn-settings {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-settings:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-preview {
+            padding: 8px 16px;
+            border: 1px solid var(--primary-light);
+            background: white;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-preview:hover {
+            background: var(--primary-lighter);
+        }
+
+        /* ========== 数据来源提示条 ========== */
+        .data-tip {
+            background: var(--bg-page);
+            padding: 8px 24px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-align: center;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        /* ========== 页面主体 ========== */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ========== KPI卡片 ========== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: visible;
+            cursor: pointer;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+        }
+
+        .kpi-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+        }
+
+        .kpi-card.abnormal {
+            border-color: #fecaca;
+            background: linear-gradient(to right, var(--bg-card), #fef2f2);
+        }
+
+        .kpi-card.abnormal.active {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+        }
+
+        .kpi-card.abnormal::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--danger);
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .kpi-change.up {
+            color: var(--success);
+            background: #ecfdf5;
+        }
+
+        .kpi-change.down {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        .kpi-change.down-light {
+            color: var(--text-secondary);
+            background: var(--border-light);
+        }
+
+        /* KPI 指标口径提示 */
+        .kpi-tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 0;
+            width: 280px;
+            background: rgba(31, 41, 55, 0.96);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            line-height: 1.7;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 20;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+        }
+
+        .kpi-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 24px;
+            border: 6px solid transparent;
+            border-top-color: rgba(31, 41, 55, 0.96);
+        }
+
+        .kpi-card:hover .kpi-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== 图表区 ========== */
+        .chart-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 360px;
+        }
+
+        /* ========== 客服数据摘要卡片 ========== */
+        .cs-summary-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .cs-summary-card:hover {
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .cs-summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .cs-summary-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .cs-summary-link {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .cs-summary-link:hover {
+            color: var(--primary-light);
+        }
+
+        .cs-summary-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .cs-metric-item {
+            text-align: center;
+        }
+
+        .cs-metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .cs-metric-value.success {
+            color: var(--success);
+        }
+
+        .cs-metric-value.warning {
+            color: var(--warning);
+        }
+
+        .cs-metric-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== 下方两栏布局 ========== */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+        }
+
+        /* 异常预警列表 */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .alert-item {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item:hover {
+            border-color: var(--primary-light);
+            background: var(--primary-lighter);
+        }
+
+        .alert-item.active {
+            border-color: var(--primary);
+            background: var(--primary-lighter);
+        }
+
+        .alert-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .alert-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .alert-change {
+            font-size: 13px;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .alert-level {
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .alert-level.high {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .alert-level.low {
+            background: var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        /* AI归因报告 */
+        .report-area {
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .report-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .report-empty p {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-tertiary);
+        }
+
+        .report-content {
+            display: none;
+            flex: 1;
+        }
+
+        .report-section {
+            margin-bottom: 20px;
+        }
+
+        .report-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--primary-lighter);
+        }
+
+        .report-section-body {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-line;
+        }
+
+        .suggestion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .suggestion-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 14px;
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .suggestion-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+            padding-right: 12px;
+        }
+
+        .suggestion-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .suggestion-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .suggestion-status.followed {
+            display: inline-block;
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        .btn-adopt {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .btn-adopt:hover {
+            background: #d1fae5;
+        }
+
+        .btn-reject {
+            background: var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        .btn-reject:hover {
+            background: var(--border);
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .source-tag {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* 维度贡献度图表 */
+        .dimension-chart-wrapper {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .dimension-chart {
+            flex: 1;
+            height: 300px;
+            min-width: 0;
+        }
+
+        .dimension-calc-tip {
+            width: 220px;
+            flex-shrink: 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-page);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+            line-height: 1.7;
+        }
+
+        .dimension-chart-footnote {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        /* 经营日报 */
+        .daily-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            margin-bottom: 24px;
+        }
+
+        .daily-content {
+            display: none;
+            margin-top: 16px;
+            padding: 20px;
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .daily-source-tag {
+            display: none;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: modalIn 0.2s ease-out;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--border-light);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .form-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 20px 0;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .range-control {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-range {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-light);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+        }
+
+        .range-value {
+            min-width: 40px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* 启用AI模型开关 */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .toggle-tip {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .modal-tip {
+            background: var(--primary-lighter);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            .kpi-tooltip {
+                width: 240px;
+            }
+            .dimension-chart-wrapper {
+                flex-direction: column;
+            }
+            .dimension-calc-tip {
+                width: 100%;
+            }
+            .cs-summary-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0 16px;
+            }
+            .nav-tabs {
+                display: none;
+            }
+            .nav-right {
+                gap: 8px;
+            }
+            .btn-settings span:last-child,
+            .btn-preview span:last-child {
+                display: none;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 16px;
+            }
+            .kpi-tooltip {
+                width: calc(100vw - 60px);
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .kpi-tooltip::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .cs-summary-metrics {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand">
+                <div class="brand-icon">AI</div>
+                <span>AI跨境运营助手</span>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active">工作台</button>
+                <button class="nav-tab" onclick="location.href='service-admin.html'">智能客服管理</button>
+                <a href="content-studio.html" class="nav-tab">内容工场</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="mode-badge" id="modeBadge">离线演示模式</span>
+            <button class="btn-settings" onclick="openSettings()">
+                <span>⚙</span>
+                <span>模型设置</span>
+            </button>
+            <a href="chat.html" class="btn-preview">
+                <span>👁</span>
+                <span>预览客户端</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 数据来源提示条 -->
+    <div class="data-tip">演示数据 · 实际由运营人员导入或系统对接</div>
+
+    <!-- 页面主体 -->
+    <main class="container">
+        <!-- KPI指标卡片（由JS动态生成） -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- 经营趋势图 -->
+        <section class="chart-section">
+            <div class="section-title">近8周经营趋势</div>
+            <div class="chart-container" id="trendChart"></div>
+        </section>
+
+        <!-- 客服数据摘要（与智能客服管理页数据联动） -->
+        <section class="cs-summary-card" onclick="location.href='service-admin.html'" title="点击查看客服明细">
+            <div class="cs-summary-header">
+                <div class="cs-summary-title">客服数据</div>
+                <a href="service-admin.html" class="cs-summary-link" onclick="event.stopPropagation()">查看明细 →</a>
+            </div>
+            <div class="cs-summary-metrics">
+                <div class="cs-metric-item">
+                    <div class="cs-metric-value">128</div>
+                    <div class="cs-metric-label">今日会话数</div>
+                </div>
+                <div class="cs-metric-item">
+                    <div class="cs-metric-value success">78%</div>
+                    <div class="cs-metric-label">AI解决率</div>
+                </div>
+                <div class="cs-metric-item">
+                    <div class="cs-metric-value warning">22%</div>
+                    <div class="cs-metric-label">转人工率</div>
+                </div>
+                <div class="cs-metric-item">
+                    <div class="cs-metric-value success">85%</div>
+                    <div class="cs-metric-label">知识库命中率</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方两栏布局 -->
+        <div class="two-column">
+            <!-- 左侧：异常预警 -->
+            <section class="panel">
+                <div class="section-title">异常预警</div>
+                <div class="alert-list" id="alertList"></div>
+            </section>
+
+            <!-- 右侧：AI归因分析报告 -->
+            <section class="panel report-area">
+                <div class="section-title">AI归因分析报告</div>
+                <div class="report-empty" id="reportEmpty">
+                    <button class="btn btn-primary" onclick="generateReport()">
+                        <span>⚡</span>
+                        <span>生成归因报告</span>
+                    </button>
+                    <p>点击生成AI经营分析</p>
+                </div>
+                <div class="loading" id="reportLoading">
+                    <div class="spinner"></div>
+                    <div>分析中...</div>
+                </div>
+                <div class="report-content" id="reportContent">
+                    <div class="report-section">
+                        <div class="report-section-title">一、异常定位</div>
+                        <div class="report-section-body" id="reportLocate"></div>
+                    </div>
+                    <div class="report-section">
+                        <div class="report-section-title">二、归因分析</div>
+                        <div class="report-section-body" id="reportReason"></div>
+                    </div>
+                    <div class="report-section">
+                        <div class="report-section-title">三、维度贡献度</div>
+                        <div class="dimension-chart-wrapper">
+                            <div class="dimension-chart" id="dimensionChart"></div>
+                            <div class="dimension-calc-tip">
+                                贡献度 = 维度降幅 × 维度占整体金额的比例，表示该维度对整体降幅的贡献百分点。
+                            </div>
+                        </div>
+                        <div class="dimension-chart-footnote">
+                            各维度独立分析，贡献度不可跨维度相加；单维度内各项贡献度之和 = 整体降幅15.6%
+                        </div>
+                    </div>
+                    <div class="report-section">
+                        <div class="report-section-title">四、行动建议</div>
+                        <div class="suggestion-list" id="reportSuggest"></div>
+                    </div>
+                    <div class="source-tag" id="reportSourceTag"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 经营日报 -->
+        <section class="daily-section">
+            <div class="section-title">
+                <span>经营日报</span>
+                <button class="btn btn-outline" onclick="generateDaily()">
+                    <span>📄</span>
+                    <span>生成日报</span>
+                </button>
+            </div>
+            <div class="loading" id="dailyLoading" style="padding: 20px;">
+                <div class="spinner"></div>
+                <div>正在生成日报...</div>
+            </div>
+            <div class="daily-content" id="dailyContent"></div>
+            <div class="daily-source-tag" id="dailySourceTag"></div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        AI跨境运营助手 · 产品经理作品集
+    </footer>
+
+    <!-- 模型设置弹窗 -->
+    <div class="modal-overlay" id="settingsModal" onclick="closeSettingsOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">模型设置</div>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="toggle-group">
+                    <label class="form-label" style="margin-bottom:0">启用AI模型</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="modelEnabled" onchange="toggleModelEnabled(this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-tip">关闭后，所有AI功能使用内置演示内容（兜底方案）</div>
+                <div class="modal-tip">未配置API Key时为离线演示模式，系统会展示规则自动生成的分析内容。</div>
+                <div class="form-group">
+                    <label class="form-label">API 地址</label>
+                    <input type="text" class="form-input" id="apiUrl" value="https://api.deepseek.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <input type="password" class="form-input" id="apiKey" placeholder="留空则使用规则自动生成内容">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">模型</label>
+                    <select class="form-select" id="modelName">
+                        <option value="deepseek-chat">deepseek-chat</option>
+                        <option value="deepseek-reasoner">deepseek-reasoner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">温度</label>
+                    <div class="range-control">
+                        <input type="range" class="form-range" id="temperature" min="0" max="1" step="0.1" value="0.2" oninput="updateRangeValue(this)">
+                        <span class="range-value" id="temperatureValue">0.2</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">最大输出长度</label>
+                    <input type="number" class="form-input" id="maxTokens" value="1200" min="100" max="4000">
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Embedding 配置（用于顾客端知识库向量检索） -->
+                <div class="form-group">
+                    <label class="form-label">Embedding 服务商</label>
+                    <select class="form-select" id="embedProvider" onchange="onEmbedProviderChange(this)">
+                        <option value="zhipu">智谱</option>
+                        <option value="siliconflow">硅基流动</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding API 地址</label>
+                    <input type="text" class="form-input" id="embedApiUrl" placeholder="选择服务商后自动填充">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding 模型</label>
+                    <input type="text" class="form-input" id="embedModel" placeholder="选择服务商后自动填充">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding API Key</label>
+                    <input type="password" class="form-input" id="embedApiKey" placeholder="留空则降级为关键词检索">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="resetSettings()">恢复默认</button>
+                <button class="btn btn-primary" onclick="saveSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局配置与数据 ==========
+        const STORAGE_KEY = 'ai_merchant_settings';
+
+        // 默认配置
+        const DEFAULT_SETTINGS = {
+            modelEnabled: true,   // 是否启用AI模型开关
+            apiUrl: 'https://api.deepseek.com',
+            apiKey: '',
+            modelName: 'deepseek-chat',
+            temperature: 0.2,
+            maxTokens: 1200,
+            // Embedding 配置（用于顾客端知识库向量检索）
+            embedProvider: 'zhipu',
+            embedApiUrl: 'https://open.bigmodel.cn/api/paas/v4',
+            embedModel: 'embedding-3',
+            embedApiKey: ''
+        };
+
+        // Embedding 服务商预设（选中后自动填充地址和模型）
+        const EMBED_PROVIDER_PRESETS = {
+            zhipu: { embedApiUrl: 'https://open.bigmodel.cn/api/paas/v4', embedModel: 'embedding-3' },
+            siliconflow: { embedApiUrl: 'https://api.siliconflow.cn/v1', embedModel: 'BAAI/bge-m3' },
+            custom: { embedApiUrl: '', embedModel: '' }
+        };
+
+        // KPI 指标定义（数值、环比、口径、异常等级）
+        const KPI_METRICS = [
+            {
+                key: 'gmv',
+                name: 'GMV',
+                value: 128600,
+                valueText: '¥128,600',
+                change: -15.6,
+                unit: '元',
+                level: 'high',
+                definition: '净GMV = 周期内有效订单实付金额合计，扣除退款；不含未支付及测试订单'
+            },
+            {
+                key: 'orders',
+                name: '订单量',
+                value: 1860,
+                valueText: '1,860单',
+                change: -13.1,
+                unit: '单',
+                level: 'high',
+                definition: '订单量 = 周期内有效订单笔数，按订单号去重；剔除未支付、取消及全额退款订单'
+            },
+            {
+                key: 'atv',
+                name: '客单价',
+                value: 69.1,
+                valueText: '¥69.1',
+                change: -2.9,
+                unit: '元',
+                level: 'low',
+                definition: '订单客单价 = 净GMV ÷ 有效订单量，反映每单平均成交金额'
+            },
+            {
+                key: 'repurchase',
+                name: '复购率',
+                value: 32.4,
+                valueText: '32.4%',
+                change: 7.6,
+                unit: '%',
+                level: null,
+                definition: '复购率 = 周期内购买≥2次的顾客数 ÷ 有购买的顾客总数'
+            }
+        ];
+
+        // 经营数据（含维度数据，供规则生成使用）
+        const BUSINESS_DATA = {
+            gmv: [152300, 149800, 155200, 148900, 145600, 139800, 135200, 128600],
+            orders: [2140, 2090, 2160, 2050, 2010, 1930, 1890, 1860],
+            weeks: ['第1周', '第2周', '第3周', '第4周', '第5周', '第6周', '第7周', '第8周'],
+channels: [
+    { name: '独立站', change: -10.2 },
+    { name: 'Shopee', change: -18.4 },
+    { name: 'TikTok Shop', change: -12.1 }
+],
+timeSlots: [
+    { name: '东南亚', change: -20.5 },
+    { name: '欧美', change: -8.3 }
+],
+categories: [
+    { name: '内衣', change: -18.8 },
+    { name: '家居服', change: -9.6 }
+],
+highlights: [
+    { name: '新款无痕内衣销量', change: 35.0 }
+]
+        };
+
+        // 维度贡献度数据（按贡献度降序排列，pp = 百分点）
+const CONTRIBUTION_DATA = [
+    { name: 'Shopee', type: '渠道', change: -18.4, proportion: 0.50, contribution: 9.2 },
+    { name: '东南亚', type: '市场', change: -20.5, proportion: 0.40, contribution: 8.2 },
+    { name: '内衣', type: '品类', change: -18.8, proportion: 0.30, contribution: 5.6 },
+    { name: 'TikTok Shop', type: '渠道', change: -12.1, proportion: 0.30, contribution: 3.6 },
+    { name: '家居服', type: '品类', change: -9.6, proportion: 0.50, contribution: 4.8 },
+    { name: '欧美', type: '市场', change: -8.3, proportion: 0.59, contribution: 4.9 }
+];
+
+        // 维度类型配色
+const DIMENSION_COLORS = {
+    '渠道': '#f97316',
+    '市场': '#2563eb',
+    '品类': '#10b981'
+};
+
+        // 当前设置
+        let currentSettings = { ...DEFAULT_SETTINGS };
+
+        // 当前选中的指标（KPI卡片或异常项点击时记录）
+        let selectedMetricKey = null;
+
+        // 维度贡献度图表实例
+        let dimensionChartInstance = null;
+
+        // ========== 工具函数 ==========
+
+        // 格式化日期
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 格式化环比变化（带正负号）
+        function formatChange(change) {
+            return change > 0 ? `+${change}%` : `${change}%`;
+        }
+
+        // 从sessionStorage读取设置（关闭标签页自动清空）
+        function loadSettings() {
+            try {
+                const saved = sessionStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    currentSettings = { ...DEFAULT_SETTINGS, ...parsed };
+                }
+            } catch (e) {
+                console.warn('读取设置失败', e);
+            }
+            applySettingsToForm();
+            updateModeBadge();
+        }
+
+        // 将设置应用到表单
+        function applySettingsToForm() {
+            document.getElementById('modelEnabled').checked = currentSettings.modelEnabled !== false;
+            document.getElementById('apiUrl').value = currentSettings.apiUrl;
+            document.getElementById('apiKey').value = currentSettings.apiKey;
+            document.getElementById('modelName').value = currentSettings.modelName;
+            document.getElementById('temperature').value = currentSettings.temperature;
+            document.getElementById('temperatureValue').textContent = currentSettings.temperature;
+            document.getElementById('maxTokens').value = currentSettings.maxTokens;
+            document.getElementById('embedProvider').value = currentSettings.embedProvider || 'zhipu';
+            document.getElementById('embedApiUrl').value = currentSettings.embedApiUrl || '';
+            document.getElementById('embedModel').value = currentSettings.embedModel || '';
+            document.getElementById('embedApiKey').value = currentSettings.embedApiKey || '';
+        }
+
+        // Embedding 服务商切换时自动填充地址和模型
+        function onEmbedProviderChange(select) {
+            const preset = EMBED_PROVIDER_PRESETS[select.value];
+            if (preset) {
+                document.getElementById('embedApiUrl').value = preset.embedApiUrl;
+                document.getElementById('embedModel').value = preset.embedModel;
+            }
+        }
+
+        // 更新模式标识（三态：模型已断开 / 离线演示模式 / 在线AI模式）
+        function updateModeBadge() {
+            const badge = document.getElementById('modeBadge');
+            const enabled = currentSettings.modelEnabled !== false;
+            const hasKey = !!(currentSettings.apiKey && currentSettings.apiKey.trim());
+
+            if (!enabled) {
+                badge.textContent = '模型已断开';
+                badge.classList.remove('online');
+            } else if (hasKey) {
+                badge.textContent = '在线AI模式';
+                badge.classList.add('online');
+            } else {
+                badge.textContent = '离线演示模式';
+                badge.classList.remove('online');
+            }
+        }
+
+        // 是否处于在线AI模式（开关开启且已配置API Key）
+        function isModelOnline() {
+            return currentSettings.modelEnabled !== false && !!(currentSettings.apiKey && currentSettings.apiKey.trim());
+        }
+
+        // 开关切换时即时更新状态（不保存，仅预览）
+        function toggleModelEnabled(input) {
+            currentSettings.modelEnabled = input.checked;
+            updateModeBadge();
+        }
+
+        // 更新滑块显示值
+        function updateRangeValue(input) {
+            document.getElementById('temperatureValue').textContent = input.value;
+        }
+
+        // 显示"即将上线"提示
+        function showComingSoon() {
+            alert('即将上线，敬请期待');
+        }
+
+        // ========== 弹窗操作 ==========
+
+        function openSettings() {
+            loadSettings(); // 重新从sessionStorage读取，重置未保存的预览状态
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function closeSettingsOutside(event) {
+            if (event.target === document.getElementById('settingsModal')) {
+                closeSettings();
+            }
+        }
+
+        function saveSettings() {
+            currentSettings = {
+                modelEnabled: document.getElementById('modelEnabled').checked,
+                apiUrl: document.getElementById('apiUrl').value.trim() || DEFAULT_SETTINGS.apiUrl,
+                apiKey: document.getElementById('apiKey').value.trim(),
+                modelName: document.getElementById('modelName').value,
+                temperature: parseFloat(document.getElementById('temperature').value),
+                maxTokens: parseInt(document.getElementById('maxTokens').value, 10) || DEFAULT_SETTINGS.maxTokens,
+                embedProvider: document.getElementById('embedProvider').value,
+                embedApiUrl: document.getElementById('embedApiUrl').value.trim(),
+                embedModel: document.getElementById('embedModel').value.trim(),
+                embedApiKey: document.getElementById('embedApiKey').value.trim()
+            };
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+            updateModeBadge();
+            closeSettings();
+        }
+
+        function resetSettings() {
+            currentSettings = { ...DEFAULT_SETTINGS };
+            applySettingsToForm();
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+            updateModeBadge();
+        }
+
+        // ========== 初始化 KPI 卡片与异常预警列表 ==========
+
+        function initKPICards() {
+            const grid = document.getElementById('kpiGrid');
+            grid.innerHTML = KPI_METRICS.map(metric => {
+                const changeClass = metric.change > 0 ? 'up' : (metric.level ? 'down' : 'down-light');
+                const abnormalClass = metric.level ? 'abnormal' : '';
+                return `
+                    <div class="kpi-card ${abnormalClass}" data-key="${metric.key}" onclick="selectMetric('${metric.key}')">
+                        <div class="kpi-tooltip">${metric.definition}</div>
+                        <div class="kpi-label">${metric.name}</div>
+                        <div class="kpi-value">${metric.valueText}</div>
+                        <span class="kpi-change ${changeClass}">${metric.change > 0 ? '↑' : '↓'} ${formatChange(metric.change)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initAlertList() {
+            const list = document.getElementById('alertList');
+            const alerts = KPI_METRICS.filter(m => m.change < 0).sort((a, b) => a.change - b.change);
+            list.innerHTML = alerts.map(metric => `
+                <div class="alert-item" data-key="${metric.key}" onclick="selectMetric('${metric.key}')">
+                    <div class="alert-info">
+                        <div class="alert-name">${metric.name}</div>
+                        <div class="alert-change">环比 ${formatChange(metric.change)}</div>
+                    </div>
+                    <span class="alert-level ${metric.level}">${metric.level === 'high' ? '高' : '低'}</span>
+                </div>
+            `).join('');
+        }
+
+        // ========== ECharts 经营趋势图 ==========
+
+        function initChart() {
+            const chartDom = document.getElementById('trendChart');
+            const myChart = echarts.init(chartDom);
+
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#e5e7eb',
+                    textStyle: { color: '#1f2937' },
+                    axisPointer: {
+                        type: 'cross',
+                        crossStyle: { color: '#9ca3af' }
+                    }
+                },
+                legend: {
+                    data: ['GMV', '订单量'],
+                    top: 0,
+                    textStyle: { color: '#6b7280' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '3%',
+                    bottom: '3%',
+                    top: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: BUSINESS_DATA.weeks,
+                    axisLine: { lineStyle: { color: '#e5e7eb' } },
+                    axisLabel: { color: '#6b7280' }
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: 'GMV（元）',
+                        position: 'left',
+                        axisLine: { show: false },
+                        axisLabel: { color: '#6b7280', formatter: '¥{value}' },
+                        splitLine: { lineStyle: { color: '#f3f4f6' } }
+                    },
+                    {
+                        type: 'value',
+                        name: '订单量（单）',
+                        position: 'right',
+                        axisLine: { show: false },
+                        axisLabel: { color: '#6b7280' },
+                        splitLine: { show: false }
+                    }
+                ],
+                series: [
+                    {
+                        name: 'GMV',
+                        type: 'line',
+                        smooth: true,
+                        data: BUSINESS_DATA.gmv,
+                        itemStyle: { color: '#2563eb' },
+                        lineStyle: { width: 3 },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(37, 99, 235, 0.2)' },
+                                { offset: 1, color: 'rgba(37, 99, 235, 0.02)' }
+                            ])
+                        },
+                        symbol: 'circle',
+                        symbolSize: 8
+                    },
+                    {
+                        name: '订单量',
+                        type: 'line',
+                        smooth: true,
+                        yAxisIndex: 1,
+                        data: BUSINESS_DATA.orders,
+                        itemStyle: { color: '#10b981' },
+                        lineStyle: { width: 3, type: 'dashed' },
+                        symbol: 'circle',
+                        symbolSize: 8
+                    }
+                ]
+            };
+
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        // ========== 指标选择与归因报告 ==========
+
+        function selectMetric(key) {
+            selectedMetricKey = key;
+
+            // 高亮对应 KPI 卡片
+            document.querySelectorAll('.kpi-card').forEach(card => card.classList.remove('active'));
+            const card = document.querySelector(`.kpi-card[data-key="${key}"]`);
+            if (card) card.classList.add('active');
+
+            // 高亮对应异常项
+            document.querySelectorAll('.alert-item').forEach(item => item.classList.remove('active'));
+            const alertItem = document.querySelector(`.alert-item[data-key="${key}"]`);
+            if (alertItem) alertItem.classList.add('active');
+
+            generateReport();
+        }
+
+        async function generateReport() {
+            const emptyEl = document.getElementById('reportEmpty');
+            const loadingEl = document.getElementById('reportLoading');
+            const contentEl = document.getElementById('reportContent');
+
+            emptyEl.style.display = 'none';
+            contentEl.style.display = 'none';
+            loadingEl.classList.add('active');
+
+            try {
+                let result;
+                if (isModelOnline()) {
+                    result = await callDeepSeekForReport();
+                    result.sourceLabel = 'AI生成';
+                } else {
+                    // 模拟延迟，让体验更自然
+                    await delay(600);
+                    result = generateMockReport();
+                }
+                renderReport(result);
+            } catch (error) {
+                console.error('生成报告失败', error);
+                // 调用失败降级到规则生成内容
+                const fallback = generateMockReport();
+                fallback.sourceLabel = '（规则自动生成 · 未调用模型）';
+                renderReport(fallback);
+            } finally {
+                loadingEl.classList.remove('active');
+                contentEl.style.display = 'block';
+                // 维度贡献度图表需在容器可见后渲染
+                renderDimensionChart();
+            }
+        }
+
+        // 规则化生成归因报告（未配置 API Key 时使用）
+        function generateMockReport() {
+            // 异常定位：找出环比下降的指标，按降幅从大到小排序
+            const decliningMetrics = KPI_METRICS.filter(m => m.change < 0).sort((a, b) => a.change - b.change);
+
+            const locateLines = decliningMetrics.map((m, index) => {
+                const levelText = m.level === 'high' ? '高' : '低';
+                if (index === 0) {
+                    return `${m.name}环比下降${Math.abs(m.change)}%，为本周最大降幅（${levelText}）。`;
+                }
+                return `${m.name}环比下降${Math.abs(m.change)}%（${levelText}）。`;
+            });
+
+            // 归因分析：从所有维度中找出下降最大的维度
+            const worstDimension = findWorstDimension();
+            const reasonText = `从${worstDimension.type}维度看，"${worstDimension.name}"下降${Math.abs(worstDimension.change)}%，是主要拖累项（数据可支撑）。\n更深层原因需结合天气、活动、竞对数据进一步验证。`;
+
+            // 行动建议：按规则自动生成3条建议
+            const suggestions = generateSuggestions(worstDimension);
+
+            return {
+                locate: locateLines.join('\n'),
+                reason: reasonText,
+                suggestions: suggestions,
+                sourceLabel: '（规则自动生成 · 未调用模型）'
+            };
+        }
+
+        // 找出所有维度中下降最大的维度
+        function findWorstDimension() {
+            const allDimensions = [
+                ...BUSINESS_DATA.channels.map(d => ({ ...d, type: '渠道' })),
+                ...BUSINESS_DATA.timeSlots.map(d => ({ ...d, type: '时段' })),
+                ...BUSINESS_DATA.categories.map(d => ({ ...d, type: '品类' }))
+            ];
+            return allDimensions.sort((a, b) => a.change - b.change)[0];
+        }
+
+        // 按规则生成3条行动建议
+        function generateSuggestions(worstDimension) {
+            // 第一步：找主异常指标 = 环比下降最大的指标
+            const mainMetric = KPI_METRICS
+                .filter(m => m.change < 0)
+                .sort((a, b) => a.change - b.change)[0] || KPI_METRICS[0];
+
+            // 第二步：主拖累维度已由 worstDimension 传入
+
+            // 第三步：维度层映射
+            let dimensionSuggestion;
+            if (worstDimension.type === '渠道') {
+                const channelMap = {
+                    '到店': '检查门店评分与团购上架情况，优化到店套餐',
+                    '外卖': '检查外卖平台排名与满减力度，优化菜单结构',
+                    '团购': '优化团购套餐性价比与详情页展示'
+                };
+                dimensionSuggestion = channelMap[worstDimension.name] || '优化该渠道的曝光与转化';
+            } else if (worstDimension.type === '时段') {
+                const timeMap = {
+                    '午市': '推出午市专属工作餐或秒杀套餐，缩短出餐时间',
+                    '晚市': '推出晚市家庭套餐或满减活动'
+                };
+                dimensionSuggestion = timeMap[worstDimension.name] || '针对该时段推出定向引流活动';
+            } else if (worstDimension.type === '品类') {
+                dimensionSuggestion = '排查该品类的供应、定价与品质问题，检查是否缺货或下架';
+            } else {
+                dimensionSuggestion = '排查主要下滑维度的供应与转化';
+            }
+
+            // 指标层映射
+            const metricMap = {
+                gmv: [
+                    '排查主力品类供应与定价，优先止血，预计可挽回部分下滑',
+                    '针对下滑最严重的时段推出限时引流活动，拉回客流',
+                    '检查商品上架与库存状态，避免缺货导致可售下降'
+                ],
+                orders: [
+                    '检查平台曝光与排名，优化门店主页和搜索关键词，恢复进店流量',
+                    '推出低门槛优惠券或引流套餐，拉动新客下单',
+                    '向老客推送复购券，激活存量顾客'
+                ],
+                atv: [
+                    '检查低价品销售占比是否异常上升，调整商品结构',
+                    '增加加价购或满减凑单引导，提升每单金额',
+                    '优化套餐组合，主推高毛利商品'
+                ],
+                repurchase: [
+                    '分析流失老客的消费周期，定向推送召回优惠',
+                    '检查服务与口碑评价，先止住流失再谈拉新',
+                    '优化会员权益与积分体系，增加复购激励'
+                ]
+            };
+            const metricSuggestions = metricMap[mainMetric.key] || metricMap.gmv;
+
+            // 第四步：输出3条建议
+            return [
+                dimensionSuggestion,
+                metricSuggestions[0],
+                `下周重点监控${mainMetric.name}，若环比仍下滑则启动专项复盘`
+            ];
+        }
+
+        function renderReport(report) {
+            document.getElementById('reportLocate').textContent = report.locate;
+            document.getElementById('reportReason').textContent = report.reason;
+
+            const suggestEl = document.getElementById('reportSuggest');
+            suggestEl.innerHTML = '';
+            report.suggestions.forEach((text, index) => {
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.dataset.index = index;
+                item.innerHTML = `
+                    <div class="suggestion-text">${index + 1}. ${text}</div>
+                    <div class="suggestion-actions">
+                        <button class="btn btn-sm btn-adopt" onclick="adoptSuggestion(this)">采纳</button>
+                        <button class="btn btn-sm btn-reject" onclick="rejectSuggestion(this)">拒绝</button>
+                    </div>
+                    <span class="suggestion-status followed">已跟进</span>
+                `;
+                suggestEl.appendChild(item);
+            });
+
+            document.getElementById('reportSourceTag').textContent = report.sourceLabel || '';
+        }
+
+        // 渲染维度贡献度横向条形图（在线/离线均显示）
+        function renderDimensionChart() {
+            const chartDom = document.getElementById('dimensionChart');
+            if (!chartDom) return;
+
+            // 销毁旧实例，避免重复渲染
+            if (dimensionChartInstance) {
+                dimensionChartInstance.dispose();
+            }
+
+            dimensionChartInstance = echarts.init(chartDom);
+
+            // 构造图表数据，按贡献度降序（数组已预排序）
+            const chartData = CONTRIBUTION_DATA.map(item => ({
+                value: item.contribution,
+                name: item.name,
+                type: item.type,
+                change: item.change,
+                proportion: item.proportion,
+                itemStyle: { color: DIMENSION_COLORS[item.type] }
+            }));
+
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#e5e7eb',
+                    textStyle: { color: '#1f2937' },
+                    formatter: function(params) {
+                        const d = params[0].data;
+                        return `${d.name}（${d.type}）：占比${(d.proportion * 100).toFixed(0)}% × 降幅${Math.abs(d.change)}% = 贡献${d.value}pp`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '15%',
+                    bottom: '3%',
+                    top: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    name: '贡献度（pp）',
+                    nameTextStyle: { color: '#9ca3af', align: 'right' },
+                    axisLabel: { formatter: '{value}', color: '#6b7280' },
+                    splitLine: { lineStyle: { color: '#f3f4f6' } }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: chartData.map(d => d.name),
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: { color: '#1f2937', fontWeight: 500 }
+                },
+                series: [{
+                    type: 'bar',
+                    data: chartData,
+                    barWidth: 18,
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: '{c}pp',
+                        color: '#6b7280',
+                        fontWeight: 600
+                    }
+                }]
+            };
+
+            dimensionChartInstance.setOption(option);
+        }
+
+        function adoptSuggestion(btn) {
+            const item = btn.closest('.suggestion-item');
+            const actions = item.querySelector('.suggestion-actions');
+            const status = item.querySelector('.suggestion-status');
+            actions.style.display = 'none';
+            status.classList.add('followed');
+        }
+
+        function rejectSuggestion(btn) {
+            const item = btn.closest('.suggestion-item');
+            item.style.opacity = '0.5';
+            const actions = item.querySelector('.suggestion-actions');
+            actions.innerHTML = '<span style="color:#9ca3af;font-size:12px;">已忽略</span>';
+        }
+
+        // 解析AI返回的报告文本为结构化数据
+        function parseReportText(text) {
+            const result = {
+                locate: '',
+                reason: '',
+                suggestions: []
+            };
+
+            // 简单按段落和标题拆分
+            const locateMatch = text.match(/[一二]、异常定位[\s\S]*?(?=[一二][、\.]|$)/);
+            const reasonMatch = text.match(/[一二]、归因分析[\s\S]*?(?=[一二][、\.]|$)/);
+            const suggestMatch = text.match(/[一二]、行动建议[\s\S]*/);
+
+            if (locateMatch) result.locate = cleanSection(locateMatch[0]);
+            if (reasonMatch) result.reason = cleanSection(reasonMatch[0]);
+            if (suggestMatch) {
+                const suggestText = cleanSection(suggestMatch[0]);
+                // 提取编号列表项
+                const lines = suggestText.split('\n').filter(line => line.trim());
+                result.suggestions = lines
+                    .filter(line => /^\d+[\.、]/.test(line.trim()))
+                    .map(line => line.replace(/^\d+[\.、]\s*/, '').trim());
+            }
+
+            // 兜底：如果没有解析到建议，使用规则化建议
+            const fallback = generateMockReport();
+            if (result.suggestions.length === 0) result.suggestions = fallback.suggestions;
+            if (!result.locate) result.locate = fallback.locate;
+            if (!result.reason) result.reason = fallback.reason;
+
+            return result;
+        }
+
+        function cleanSection(text) {
+            return text
+                .replace(/^[一二]、[^\n]*\n?/, '')
+                .trim();
+        }
+
+        // ========== 经营日报 ==========
+
+        async function generateDaily() {
+            const loadingEl = document.getElementById('dailyLoading');
+            const contentEl = document.getElementById('dailyContent');
+            const sourceEl = document.getElementById('dailySourceTag');
+
+            contentEl.style.display = 'none';
+            sourceEl.style.display = 'none';
+            loadingEl.classList.add('active');
+
+            try {
+                let text;
+                let sourceLabel;
+                if (isModelOnline()) {
+                    text = await callDeepSeekForDaily();
+                    sourceLabel = 'AI生成';
+                } else {
+                    await delay(600);
+                    text = generateMockDaily();
+                    sourceLabel = '（规则自动生成 · 未调用模型）';
+                }
+                contentEl.textContent = text;
+                sourceEl.textContent = sourceLabel;
+            } catch (error) {
+                console.error('生成日报失败', error);
+                contentEl.textContent = generateMockDaily();
+                sourceEl.textContent = '（规则自动生成 · 未调用模型）';
+            } finally {
+                loadingEl.classList.remove('active');
+                contentEl.style.display = 'block';
+                sourceEl.style.display = 'block';
+            }
+        }
+
+        // 规则化生成经营日报
+        function generateMockDaily() {
+            const gmv = KPI_METRICS.find(m => m.key === 'gmv');
+            const orders = KPI_METRICS.find(m => m.key === 'orders');
+            const atv = KPI_METRICS.find(m => m.key === 'atv');
+            const highlight = BUSINESS_DATA.highlights[0];
+            const worstDimension = findWorstDimension();
+
+            // 经营状况总结语气
+            let summaryTone;
+            if (gmv.change <= -15) summaryTone = '经营承压';
+            else if (gmv.change < 0) summaryTone = '经营小幅下滑';
+            else if (gmv.change < 5) summaryTone = '经营平稳';
+            else summaryTone = '经营向好';
+
+            return `【经营日报 · ${formatDate(new Date())}】\n今日${gmv.name} ${gmv.valueText}（环比${formatChange(gmv.change)}），${summaryTone}。\n关键数字：${gmv.name} ${gmv.valueText} / ${orders.name}${orders.valueText} / ${atv.name}${atv.valueText}。\n亮点：${highlight.name}环比${formatChange(highlight.change)}。\n风险：${worstDimension.name}${worstDimension.type === '渠道' ? '到店' : ''}客流下降${Math.abs(worstDimension.change)}%。\n明日建议：优先处理${worstDimension.name}下滑，推出${worstDimension.type === '时段' ? '该时段' : '针对性'}引流活动。`;
+        }
+
+        // ========== DeepSeek API 调用 ==========
+
+        async function callDeepSeekForReport() {
+            const systemPrompt = '你是资深经营数据分析师。只基于提供的经营数据做分析，严禁编造数据中不存在的信息。数据不足时明确说明需补充的维度。';
+            const userPrompt = buildReportUserPrompt();
+
+            const rawText = await callDeepSeek(systemPrompt, userPrompt);
+            const parsed = parseReportText(rawText);
+            return parsed;
+        }
+
+        async function callDeepSeekForDaily() {
+            const systemPrompt = '你是商家的经营助手，负责把经营数据整理成易读日报。风格简洁口语化，让老板30秒看懂。';
+            const userPrompt = buildDailyUserPrompt();
+
+            return await callDeepSeek(systemPrompt, userPrompt);
+        }
+
+        // 使用当前指标数据动态构建归因报告提示词
+        function buildReportUserPrompt() {
+            const metricsText = KPI_METRICS.map(m => `${m.name}${formatChange(m.change)}`).join('、');
+            const channelsText = BUSINESS_DATA.channels.map(d => `${d.name}${formatChange(d.change)}`).join('、');
+            const timeSlotsText = BUSINESS_DATA.timeSlots.map(d => `${d.name}${formatChange(d.change)}`).join('、');
+            const categoriesText = BUSINESS_DATA.categories.map(d => `${d.name}${formatChange(d.change)}`).join('、');
+
+            return `请基于以下经营数据生成《经营异常归因报告》，严格按三段：一、异常定位（列出1-3个异常指标+环比+等级）；二、归因分析（区分"数据可支撑"与"需进一步验证"）；三、行动建议（3条按优先级，每条含做什么+预期效果）。全文不超过500字，中文。经营数据：${metricsText}；渠道维度：${channelsText}；时段维度：${timeSlotsText}；品类维度：${categoriesText}。`;
+        }
+
+        // 使用当前指标数据动态构建日报提示词
+        function buildDailyUserPrompt() {
+            const gmv = KPI_METRICS.find(m => m.key === 'gmv');
+            const orders = KPI_METRICS.find(m => m.key === 'orders');
+            const atv = KPI_METRICS.find(m => m.key === 'atv');
+            const highlight = BUSINESS_DATA.highlights[0];
+            const worstDimension = findWorstDimension();
+
+            return `请基于以下数据生成经营日报：今日${gmv.name} ${gmv.valueText}（环比${formatChange(gmv.change)}）、${orders.name}${orders.valueText}（环比${formatChange(orders.change)}）、${atv.name}${atv.valueText}、亮点：${highlight.name}环比${formatChange(highlight.change)}、风险：${worstDimension.name}${worstDimension.type === '渠道' ? '到店' : ''}客流下降${Math.abs(worstDimension.change)}%。要求：1.开头一句话总结经营状况；2.列出3个关键数字及环比；3.指出1个亮点和1个风险；4.给出1条明日最该做的事。全文不超过300字。`;
+        }
+
+        async function callDeepSeek(systemPrompt, userPrompt) {
+            const response = await fetch(`${currentSettings.apiUrl}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${currentSettings.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: currentSettings.modelName,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt }
+                    ],
+                    temperature: currentSettings.temperature,
+                    max_tokens: currentSettings.maxTokens
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`API请求失败: ${response.status} ${errorText}`);
+            }
+
+            const data = await response.json();
+            if (data.choices && data.choices[0] && data.choices[0].message) {
+                return data.choices[0].message.content;
+            }
+            throw new Error('API返回格式异常');
+        }
+
+        // 延迟函数，用于离线模式模拟网络请求
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ========== 初始化 ==========
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            initKPICards();
+            initAlertList();
+            initChart();
+
+            // 维度贡献度图表 resize 监听
+            window.addEventListener('resize', function() {
+                if (dimensionChartInstance && !dimensionChartInstance.isDisposed()) {
+                    dimensionChartInstance.resize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

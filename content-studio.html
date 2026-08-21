@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI跨境运营助手 - AI内容工场</title>
+    <style>
+        /* ========== 基础重置与变量（与首页、智能客服保持一致） ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-lighter: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ========== 顶部导航栏（与首页、智能客服一致） ========== */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #06b6d4);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            text-decoration: none;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg-page);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--primary-lighter);
+            color: var(--primary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mode-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        .mode-badge.online {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .btn-settings {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-settings:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-preview {
+            padding: 8px 16px;
+            border: 1px solid var(--primary-light);
+            background: white;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-preview:hover {
+            background: var(--primary-lighter);
+        }
+
+        /* ========== 页面主体 ========== */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+            align-items: start;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-lighter);
+        }
+
+        /* ========== 左侧：生成表单 ========== */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .form-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 20px 0;
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* 单选卡片组 */
+        .radio-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .radio-card {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .radio-card:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .radio-card.active {
+            border-color: var(--primary);
+            background: var(--primary-lighter);
+            color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        /* 生成按钮 */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-gray {
+            background: var(--border-light);
+            color: var(--text-secondary);
+            cursor: default;
+        }
+
+        /* ========== 右侧：生成结果 ========== */
+        .result-panel {
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-empty-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-page);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 16px;
+            color: var(--text-tertiary);
+        }
+
+        .result-empty p {
+            font-size: 14px;
+            color: var(--text-tertiary);
+        }
+
+        .result-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .result-content.active {
+            display: flex;
+        }
+
+        .result-card {
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            border: 1px solid var(--border-light);
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 16px;
+            min-height: 160px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .result-actions .btn {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .result-feedback {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-feedback .btn {
+            flex: 1;
+        }
+
+        .source-tag {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 采纳率动画提示 */
+        .metric-bump {
+            animation: metricBump 0.4s ease;
+        }
+
+        @keyframes metricBump {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); color: var(--success); }
+            100% { transform: scale(1); }
+        }
+
+        /* ========== 下方两栏：内容指标 + 模板库 ========== */
+        .bottom-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px 14px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            position: relative;
+            cursor: help;
+        }
+
+        /* 指标口径悬浮提示 */
+        .metric-card-tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.95);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            width: 200px;
+            text-align: left;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+        }
+
+        .metric-card:hover .metric-card-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .metric-card-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(30, 41, 59, 0.95);
+        }
+
+        /* 转化率追踪链路说明 */
+        .tracking-note {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+.metric-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .metric-card-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 模板库 */
+        .template-library {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .template-category {
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            background: var(--bg-page);
+        }
+
+        .template-category-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .template-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .template-tag {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 5px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* ========== 弹窗（与首页、智能客服完全一致） ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: modalIn 0.2s ease-out;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--border-light);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-range {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-light);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+        }
+
+        .range-value {
+            min-width: 40px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* 启用AI模型开关 */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .toggle-tip {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .modal-tip {
+            background: var(--primary-lighter);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* 模板设置弹窗 */
+        .template-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .template-editor-category {
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            background: var(--bg-page);
+        }
+
+        .template-editor-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .template-editor-row {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 12px;
+            align-items: start;
+            margin-bottom: 12px;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-editor-row:hover {
+            border-color: var(--border-light);
+        }
+
+        .template-editor-row.selected {
+            background: var(--primary-lighter);
+            border-color: var(--primary-light);
+        }
+
+        .template-editor-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .template-editor-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding-top: 10px;
+            text-align: center;
+        }
+
+        .template-editor-row .form-textarea {
+            min-height: 80px;
+            font-size: 13px;
+            cursor: text;
+        }
+
+        /* 生成记录 */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .history-table th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-page);
+            position: sticky;
+            top: 0;
+        }
+
+        .history-table td {
+            color: var(--text-primary);
+        }
+
+        .history-table tbody tr:hover {
+            background: var(--bg-page);
+        }
+
+        .history-text-preview {
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+
+        .history-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .history-status.pending {
+            background: var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        .history-status.adopted {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .history-status.rejected {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+
+        .history-scroll {
+            max-height: 320px;
+            overflow: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .page-layout,
+            .bottom-layout {
+                grid-template-columns: 1fr;
+            }
+            .metric-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0 16px;
+            }
+            .nav-tabs {
+                display: none;
+            }
+            .nav-right {
+                gap: 8px;
+            }
+            .btn-settings span:last-child,
+            .btn-preview span:last-child {
+                display: none;
+            }
+            .container {
+                padding: 16px;
+            }
+            .metric-cards {
+                grid-template-columns: 1fr;
+            }
+            .result-actions .btn,
+            .result-feedback .btn {
+                flex: 1 1 40%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand">
+                <div class="brand-icon">AI</div>
+                <span>AI跨境运营助手</span>
+            </div>
+            <div class="nav-tabs">
+                <a href="index.html" class="nav-tab">工作台</a>
+                <a href="service-admin.html" class="nav-tab">智能客服管理</a>
+                <span class="nav-tab active">内容工场</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="mode-badge" id="modeBadge">离线演示模式</span>
+            <button class="btn-settings" onclick="openSettings()">
+                <span>⚙</span>
+                <span>模型设置</span>
+            </button>
+            <a href="chat.html" class="btn-preview">
+                <span>👁</span>
+                <span>预览客户端</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 页面主体：左表单 + 右结果 -->
+    <main class="container">
+        <div class="page-layout">
+            <!-- 左侧：生成表单 -->
+            <section class="panel">
+                <div class="section-title">内容生成设置</div>
+
+                <div class="form-group">
+                    <label class="form-label">商家名称</label>
+                    <input type="text" class="form-input" id="merchantName" placeholder="如：Veimia无痕内衣">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">行业</label>
+                    <select class="form-select" id="industry">
+                        <option value="内衣">内衣</option>
+                        <option value="居家服">居家服</option>
+                        <option value="雨伞">雨伞</option>
+                        <option value="美妆">美妆</option>
+                        <option value="宠物用品">宠物用品</option>
+                       <option value="3C配件">3C配件</option>						
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">卖点特色</label>
+                    <textarea class="form-textarea" id="sellingPoints" placeholder="如：冰丝透气面料，无痕设计，无钢圈"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">内容类型</label>
+                    <div class="radio-cards" id="contentTypeGroup">
+                        <div class="radio-card active" data-value="商品标题">商品标题</div>
+                        <div class="radio-card" data-value="五点描述">五点描述</div>
+                        <div class="radio-card" data-value="详情页文案">详情页文案</div>
+                        <div class="radio-card" data-value="社媒种草帖">社媒种草帖</div>
+                        <div class="radio-card" data-value="广告文案">广告文案</div>						
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">风格</label>
+                    <div class="radio-cards" id="styleGroup">
+                        <div class="radio-card" data-value="正式">正式</div>
+                        <div class="radio-card active" data-value="活泼">活泼</div>
+                        <div class="radio-card" data-value="小红书">小红书</div>
+                        <div class="radio-card" data-value="TikTok">TikTok</div>
+                        <div class="radio-card" data-value="促销">促销</div>						
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">发布渠道</label>
+                    <select class="form-select" id="channel">
+                        <option value="独立站">独立站</option>
+                        <option value="小红书">小红书</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="Shopee">Shopee</option>
+                        <option value="Lazada">Lazada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">目标语言</label>
+                    <select class="form-select" id="targetLang">
+                        <option value="英语">英语</option>
+                        <option value="中文" selected>中文</option>
+                        <option value="日语">日语</option>
+						<option value="阿拉伯语">阿拉伯语</option>
+						<option value="马来语">马来语</option>
+						<option value="泰语">泰语</option>
+						<option value="西班牙语">西班牙语</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">字数</label>
+                    <select class="form-select" id="wordCount">
+                        <option value="50">50字</option>
+                        <option value="100" selected>100字</option>
+                        <option value="200">200字</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="generateBtn" onclick="generateContent()">
+                    <span>⚡</span>
+                    <span>生成内容</span>
+                </button>
+            </section>
+
+            <!-- 右侧：生成结果 -->
+            <section class="panel result-panel">
+                <div class="section-title">
+                    <span>生成结果</span>
+                    <div class="section-title-actions">
+                        <button class="btn-icon" title="内置模板库设置" onclick="openTemplateSettings()">⚙</button>
+                    </div>
+                </div>
+
+                <!-- 空状态 -->
+                <div class="result-empty" id="resultEmpty">
+                    <div class="result-empty-icon">✍</div>
+                    <p>填写左侧信息，点击生成内容</p>
+                </div>
+
+                <!-- 加载状态 -->
+                <div class="loading" id="resultLoading">
+                    <div class="spinner"></div>
+                    <div>生成中...</div>
+                </div>
+
+                <!-- 生成结果 -->
+                <div class="result-content" id="resultContent">
+                    <div class="result-card" id="resultText"></div>
+                    <div class="result-actions">
+                        <button class="btn btn-outline" onclick="handleAction('regenerate')">重新生成</button>
+                        <button class="btn btn-outline" onclick="handleAction('polish')">润色</button>
+                        <button class="btn btn-outline" onclick="handleAction('lengthen')">加长</button>
+                        <button class="btn btn-outline" onclick="handleAction('shorten')">缩短</button>
+                    </div>
+                    <div class="result-feedback">
+                        <button class="btn btn-outline" id="adoptBtn" onclick="adoptContent()">
+                            <span>✓</span>
+                            <span>采纳</span>
+                        </button>
+                        <button class="btn btn-outline" id="rejectBtn" onclick="rejectContent()">
+                            <span>✕</span>
+                            <span>拒绝</span>
+                        </button>
+                    </div>
+                    <div class="source-tag" id="resultSource"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 下方两栏：内容指标 + 模板库 -->
+        <div class="bottom-layout">
+            <!-- 左侧：内容指标 -->
+            <section class="panel">
+                <div class="section-title">内容指标</div>
+                <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="metric-card-value" id="statGenerated">156</div>
+                    <div class="metric-card-label">本月生成量</div>
+                    <div class="metric-card-tooltip">本月AI生成的内容条数</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-card-value" id="statAdoption">68%</div>
+                    <div class="metric-card-label">采纳率</div>
+                    <div class="metric-card-tooltip">采纳内容数 ÷ 生成内容总数</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-card-value" id="statConversion">23%</div>
+                    <div class="metric-card-label">转化率</div>
+                    <div class="metric-card-tooltip">发布内容带来的转化顾客数 ÷ 内容触达顾客数；转化指到店/下单/领券核销</div>
+                </div>
+            </div>
+            <div class="tracking-note">
+                转化率数据来源：商品链接埋 UTM 追踪码 → 记录点击/加购/下单 → 自动计算内容转化率
+            </div>
+            </section>
+
+            <!-- 右侧：生成记录 -->
+            <section class="panel">
+                <div class="section-title">内容生成记录</div>
+                <div class="history-scroll" id="historyContainer">
+                    <div class="history-empty">暂无生成记录</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 模型设置弹窗（与首页、智能客服完全一致） -->
+    <div class="modal-overlay" id="settingsModal" onclick="closeSettingsOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">模型设置</div>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="toggle-group">
+                    <label class="form-label" style="margin-bottom:0">启用AI模型</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="modelEnabled" onchange="toggleModelEnabled(this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-tip">关闭后，所有AI功能使用内置演示内容（兜底方案）</div>
+                <div class="modal-tip">未配置 API Key 时为离线演示模式，系统会展示规则自动生成的内容。</div>
+                <div class="form-group">
+                    <label class="form-label">API 地址</label>
+                    <input type="text" class="form-input" id="apiUrl" value="https://api.deepseek.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <input type="password" class="form-input" id="apiKey" placeholder="留空则使用规则自动生成内容">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">模型</label>
+                    <select class="form-select" id="modelName">
+                        <option value="deepseek-chat">deepseek-chat</option>
+                        <option value="deepseek-reasoner">deepseek-reasoner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">温度</label>
+                    <div class="range-control">
+                        <input type="range" class="form-range" id="temperature" min="0" max="1" step="0.1" value="0.2" oninput="updateRangeValue(this)">
+                        <span class="range-value" id="temperatureValue">0.2</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">最大输出长度</label>
+                    <input type="number" class="form-input" id="maxTokens" value="1200" min="100" max="4000">
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Embedding 配置（用于顾客端知识库向量检索） -->
+                <div class="form-group">
+                    <label class="form-label">Embedding 服务商</label>
+                    <select class="form-select" id="embedProvider" onchange="onEmbedProviderChange(this)">
+                        <option value="zhipu">智谱</option>
+                        <option value="siliconflow">硅基流动</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding API 地址</label>
+                    <input type="text" class="form-input" id="embedApiUrl" placeholder="选择服务商后自动填充">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding 模型</label>
+                    <input type="text" class="form-input" id="embedModel" placeholder="选择服务商后自动填充">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Embedding API Key</label>
+                    <input type="password" class="form-input" id="embedApiKey" placeholder="留空则降级为关键词检索">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="resetSettings()">恢复默认</button>
+                <button class="btn btn-primary" onclick="saveSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 内置模板库设置弹窗 -->
+    <div class="modal-overlay" id="templateSettingsModal" onclick="closeTemplateSettingsOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">内置模板库设置</div>
+                <button class="modal-close" onclick="closeTemplateSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tip">离线演示时，每个行业会默认使用下方“已选中”（浅蓝色）的文案；若该文案为空，则按左侧表单所选风格生成兜底文案。点击文案行即可切换选中。</div>
+                <div class="template-editor" id="templateEditor">
+                    <!-- 动态渲染各行业模板 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="resetTemplateSettings()">恢复默认</button>
+                <button class="btn btn-primary" onclick="saveTemplateSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局配置（与首页、智能客服共享同一个 sessionStorage key） ==========
+        const STORAGE_KEY = 'ai_merchant_settings';
+
+        const DEFAULT_SETTINGS = {
+            modelEnabled: true,   // 是否启用AI模型开关
+            apiUrl: 'https://api.deepseek.com',
+            apiKey: '',
+            modelName: 'deepseek-chat',
+            temperature: 0.2,
+            maxTokens: 1200,
+            // Embedding 配置（用于顾客端知识库向量检索）
+            embedProvider: 'zhipu',
+            embedApiUrl: 'https://open.bigmodel.cn/api/paas/v4',
+            embedModel: 'embedding-3',
+            embedApiKey: ''
+        };
+
+        // Embedding 服务商预设（选中后自动填充地址和模型）
+        const EMBED_PROVIDER_PRESETS = {
+            zhipu: { embedApiUrl: 'https://open.bigmodel.cn/api/paas/v4', embedModel: 'embedding-3' },
+            siliconflow: { embedApiUrl: 'https://api.siliconflow.cn/v1', embedModel: 'BAAI/bge-m3' },
+            custom: { embedApiUrl: '', embedModel: '' }
+        };
+
+        let currentSettings = { ...DEFAULT_SETTINGS };
+
+        // 当前生成状态（用于重新生成/润色/加长/缩短）
+        let currentState = {
+            merchantName: '',
+            industry: '',
+            sellingPoints: '',
+            contentType: '商品标题',
+            style: '活泼',
+            channel: '独立站',
+			targetLang: '中文',
+            wordCount: 100,
+            generatedText: '',
+            sourceLabel: '',
+            isOffline: false
+        };
+
+        // 当前生成记录 ID（用于关联采纳/拒绝）
+        let currentRecordId = null;
+
+        // ========== 内置模板库（离线降级用，每行业两条备选文案） ==========
+        const TEMPLATE_STORAGE_KEY = 'ai_content_studio_templates';
+        const HISTORY_STORAGE_KEY = 'ai_content_studio_history';
+
+const DEFAULT_TEMPLATES = {
+  '内衣': {
+    selectedIndex: 0,
+    templates: [
+      '👙 {店名}新品上市！{卖点}，舒适到不想脱，全球直邮～',
+      '{店名}精选{卖点}，专注无痕舒适体验，欢迎选购。'
+    ]
+  },
+  '家居服': {
+    selectedIndex: 0,
+    templates: [
+      '🏠 {店名}，{卖点}，宅家也要精致舒适～',
+      '{店名}提供{卖点}，以品质赢得信赖。'
+    ]
+  },
+  '雨伞': {
+    selectedIndex: 0,
+    templates: [
+      '🌂 {店名}，{卖点}，风雨无阻，出行必备～',
+      '{店名}出品，{卖点}，轻便耐用。'
+    ]
+  },
+  '美妆': {
+    selectedIndex: 0,
+    templates: [
+      '✨ {店名}，{卖点}，变美就是这么简单～',
+      '{店名}提供{卖点}，专业品质值得信赖。'
+    ]
+  },
+  '宠物用品': {
+    selectedIndex: 0,
+    templates: [
+      '🐾 {店名}，{卖点}，给毛孩子最好的～',
+      '{店名}，{卖点}，宠物友好设计。'
+    ]
+  },
+  '3C配件': {
+    selectedIndex: 0,
+    templates: [
+      '📱 {店名}，{卖点}，实用又好看～',
+      '{店名}，{卖点}，品质配件推荐。'
+    ]
+  }
+};
+
+        // 按风格兜底模板（当行业+风格没有命中时）
+const STYLE_FALLBACK_TEMPLATES = {
+  '正式': '{店名}，{卖点}。我们坚持以品质与设计为您服务，全球直邮，欢迎选购。',
+  '活泼': '🎉 {店名}新品来啦！{卖点}，错过真的会后悔～',
+  '小红书': '姐妹们！{店名}真的值得冲！{卖点}，体验感直接拉满～ #跨境好物 #种草',
+  'TikTok': '🔥 {店名} is live now! {卖点}，全球直邮，点击下单～ #TikTokMadeMeBuyIt',
+  '促销': '⚡限时折扣！{店名}，{卖点}，手慢无！'
+};
+
+        let currentTemplates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+
+        // ========== 工具函数 ==========
+
+        // 延迟函数，模拟网络耗时
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 从 sessionStorage 读取设置（关闭标签页自动清空）
+        function loadSettings() {
+            try {
+                const saved = sessionStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    currentSettings = { ...DEFAULT_SETTINGS, ...parsed };
+                }
+            } catch (e) {
+                console.warn('读取设置失败', e);
+            }
+            applySettingsToForm();
+            updateModeBadge();
+        }
+
+        // 将设置应用到弹窗表单
+        function applySettingsToForm() {
+            document.getElementById('modelEnabled').checked = currentSettings.modelEnabled !== false;
+            document.getElementById('apiUrl').value = currentSettings.apiUrl;
+            document.getElementById('apiKey').value = currentSettings.apiKey;
+            document.getElementById('modelName').value = currentSettings.modelName;
+            document.getElementById('temperature').value = currentSettings.temperature;
+            document.getElementById('temperatureValue').textContent = currentSettings.temperature;
+            document.getElementById('maxTokens').value = currentSettings.maxTokens;
+            document.getElementById('embedProvider').value = currentSettings.embedProvider || 'zhipu';
+            document.getElementById('embedApiUrl').value = currentSettings.embedApiUrl || '';
+            document.getElementById('embedModel').value = currentSettings.embedModel || '';
+            document.getElementById('embedApiKey').value = currentSettings.embedApiKey || '';
+        }
+
+        // Embedding 服务商切换时自动填充地址和模型
+        function onEmbedProviderChange(select) {
+            const preset = EMBED_PROVIDER_PRESETS[select.value];
+            if (preset) {
+                document.getElementById('embedApiUrl').value = preset.embedApiUrl;
+                document.getElementById('embedModel').value = preset.embedModel;
+            }
+        }
+
+        // 更新模式徽标（三态：模型已断开 / 离线演示模式 / 在线AI模式）
+        function updateModeBadge() {
+            const badge = document.getElementById('modeBadge');
+            const enabled = currentSettings.modelEnabled !== false;
+            const hasKey = !!(currentSettings.apiKey && currentSettings.apiKey.trim());
+
+            if (!enabled) {
+                badge.textContent = '模型已断开';
+                badge.classList.remove('online');
+            } else if (hasKey) {
+                badge.textContent = '在线AI模式';
+                badge.classList.add('online');
+            } else {
+                badge.textContent = '离线演示模式';
+                badge.classList.remove('online');
+            }
+        }
+
+        // 是否处于在线AI模式（开关开启且已配置API Key）
+        function isModelOnline() {
+            return currentSettings.modelEnabled !== false && !!(currentSettings.apiKey && currentSettings.apiKey.trim());
+        }
+
+        // 开关切换时即时更新状态（不保存，仅预览）
+        function toggleModelEnabled(input) {
+            currentSettings.modelEnabled = input.checked;
+            updateModeBadge();
+        }
+
+        // 更新滑块显示值
+        function updateRangeValue(input) {
+            document.getElementById('temperatureValue').textContent = input.value;
+        }
+
+        // ========== 模板库本地持久化 ==========
+
+        function loadTemplates() {
+            try {
+                const saved = localStorage.getItem(TEMPLATE_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // 校验格式：每个行业必须包含 selectedIndex（0/1）和 templates（2 条字符串）
+                    const isValid = Object.keys(DEFAULT_TEMPLATES).every(industry => {
+                        const item = parsed[industry];
+                        return item &&
+                               typeof item.selectedIndex === 'number' &&
+                               [0, 1].includes(item.selectedIndex) &&
+                               Array.isArray(item.templates) &&
+                               item.templates.length === 2 &&
+                               item.templates.every(t => typeof t === 'string');
+                    });
+                    if (isValid) {
+                        currentTemplates = { ...DEFAULT_TEMPLATES, ...parsed };
+                    } else {
+                        localStorage.removeItem(TEMPLATE_STORAGE_KEY);
+                    }
+                }
+            } catch (e) {
+                console.warn('读取模板失败', e);
+            }
+        }
+
+        function saveTemplates(templates) {
+            currentTemplates = templates;
+            localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(currentTemplates));
+        }
+
+        function resetTemplates() {
+            currentTemplates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+            localStorage.removeItem(TEMPLATE_STORAGE_KEY);
+        }
+
+        // ========== 生成记录本地持久化 ==========
+
+        function loadHistory() {
+            try {
+                const saved = localStorage.getItem(HISTORY_STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('读取生成记录失败', e);
+            }
+            return [];
+        }
+
+        function saveHistory(records) {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function addHistoryRecord(record) {
+            const records = loadHistory();
+            records.unshift(record);
+            // 最多保留 100 条
+            if (records.length > 100) {
+                records.length = 100;
+            }
+            saveHistory(records);
+            renderHistory();
+            updateMetricsFromHistory();
+        }
+
+        function updateHistoryRecord(id, updates) {
+            const records = loadHistory();
+            const index = records.findIndex(r => r.id === id);
+            if (index !== -1) {
+                records[index] = { ...records[index], ...updates };
+                saveHistory(records);
+                renderHistory();
+                updateMetricsFromHistory();
+            }
+        }
+
+        // ========== 弹窗操作 ==========
+
+        function openSettings() {
+            loadSettings(); // 重新从sessionStorage读取，重置未保存的预览状态
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function closeSettingsOutside(event) {
+            if (event.target === document.getElementById('settingsModal')) {
+                closeSettings();
+            }
+        }
+
+        function saveSettings() {
+            currentSettings = {
+                modelEnabled: document.getElementById('modelEnabled').checked,
+                apiUrl: document.getElementById('apiUrl').value.trim() || DEFAULT_SETTINGS.apiUrl,
+                apiKey: document.getElementById('apiKey').value.trim(),
+                modelName: document.getElementById('modelName').value,
+                temperature: parseFloat(document.getElementById('temperature').value),
+                maxTokens: parseInt(document.getElementById('maxTokens').value, 10) || DEFAULT_SETTINGS.maxTokens,
+                embedProvider: document.getElementById('embedProvider').value,
+                embedApiUrl: document.getElementById('embedApiUrl').value.trim(),
+                embedModel: document.getElementById('embedModel').value.trim(),
+                embedApiKey: document.getElementById('embedApiKey').value.trim()
+            };
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+            updateModeBadge();
+            closeSettings();
+        }
+
+        function resetSettings() {
+            currentSettings = { ...DEFAULT_SETTINGS };
+            applySettingsToForm();
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+            updateModeBadge();
+        }
+
+        // ========== 模板设置弹窗 ==========
+
+        function openTemplateSettings() {
+            renderTemplateEditor();
+            document.getElementById('templateSettingsModal').classList.add('active');
+        }
+
+        function closeTemplateSettings() {
+            document.getElementById('templateSettingsModal').classList.remove('active');
+        }
+
+        function closeTemplateSettingsOutside(event) {
+            if (event.target === document.getElementById('templateSettingsModal')) {
+                closeTemplateSettings();
+            }
+        }
+
+        function renderTemplateEditor() {
+            const container = document.getElementById('templateEditor');
+            container.innerHTML = '';
+
+            for (const [industry, item] of Object.entries(currentTemplates)) {
+                const category = document.createElement('div');
+                category.className = 'template-editor-category';
+
+                const name = document.createElement('div');
+                name.className = 'template-editor-name';
+                name.textContent = industry;
+                category.appendChild(name);
+
+                item.templates.forEach((template, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'template-editor-row' +
+                        (index === item.selectedIndex ? ' selected' : '');
+                    row.dataset.industry = industry;
+                    row.dataset.index = index;
+
+                    const label = document.createElement('div');
+                    label.className = 'template-editor-label';
+                    label.innerHTML = `<span>文案${['一', '二'][index]}</span>`;
+
+                    const textarea = document.createElement('textarea');
+                    textarea.className = 'form-textarea';
+                    textarea.placeholder = '输入模板文案，可用 {店名}、{卖点} 占位符';
+                    textarea.dataset.industry = industry;
+                    textarea.dataset.index = index;
+                    textarea.value = template;
+
+                    // 点击行任意位置（除 textarea 外）可选中该文案
+                    row.addEventListener('click', function(e) {
+                        if (e.target.tagName === 'TEXTAREA') return;
+                        selectTemplateRow(industry, index);
+                    });
+
+                    row.appendChild(label);
+                    row.appendChild(textarea);
+                    category.appendChild(row);
+                });
+
+                container.appendChild(category);
+            }
+        }
+
+        function selectTemplateRow(industry, index) {
+            currentTemplates[industry].selectedIndex = index;
+            // 仅更新当前行业行的选中样式，不重新渲染，避免清空未保存的编辑内容
+            const category = document.querySelector(
+                `.template-editor-row[data-industry="${industry}"]`
+            )?.parentElement;
+            if (category) {
+                category.querySelectorAll('.template-editor-row').forEach((row, idx) => {
+                    row.classList.toggle('selected', idx === index);
+                });
+            }
+        }
+
+        function saveTemplateSettings() {
+            const newTemplates = JSON.parse(JSON.stringify(currentTemplates));
+
+            document.querySelectorAll('#templateEditor .form-textarea').forEach(el => {
+                const industry = el.dataset.industry;
+                const index = parseInt(el.dataset.index, 10);
+                if (newTemplates[industry] && newTemplates[industry].templates[index] !== undefined) {
+                    newTemplates[industry].templates[index] = el.value.trim();
+                }
+            });
+
+            // selectedIndex 在点击行时已同步到 currentTemplates，直接保存
+            saveTemplates(newTemplates);
+            closeTemplateSettings();
+        }
+
+        function resetTemplateSettings() {
+            if (confirm('确定恢复默认模板吗？当前自定义内容将丢失。')) {
+                resetTemplates();
+                renderTemplateEditor();
+            }
+        }
+
+        // ========== 表单交互：单选卡片 ==========
+
+        function initRadioCards(groupId, stateKey) {
+            const group = document.getElementById(groupId);
+            const cards = group.querySelectorAll('.radio-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    cards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    currentState[stateKey] = this.dataset.value;
+                });
+            });
+        }
+
+        // ========== 主流程：生成内容 ==========
+
+        async function generateContent(actionType) {
+            const merchantName = document.getElementById('merchantName').value.trim();
+
+            // 校验：商家名称为必填
+            if (!merchantName) {
+                alert('请先填写商家名称');
+                document.getElementById('merchantName').focus();
+                return;
+            }
+
+            // 收集表单数据
+            const industry = document.getElementById('industry').value;
+            const sellingPoints = document.getElementById('sellingPoints').value.trim();
+            const contentType = getActiveValue('contentTypeGroup');
+            const style = getActiveValue('styleGroup');
+            const channel = document.getElementById('channel').value;
+			const targetLang = document.getElementById('targetLang').value;
+            const wordCount = parseInt(document.getElementById('wordCount').value, 10);
+
+            // 保存当前状态
+            currentState = {
+                merchantName,
+                industry,
+                sellingPoints,
+                contentType,
+                style,
+                channel,
+				targetLang,
+                wordCount,
+                generatedText: '',
+                sourceLabel: '',
+                isOffline: false
+            };
+
+            // 每次新生成清空当前记录 ID
+            currentRecordId = null;
+
+            // 进入加载状态
+            showLoading();
+
+            let result;
+            let isModel = false;
+
+            try {
+                if (isModelOnline()) {
+                    // 在线模式：调用 DeepSeek
+                    result = await callDeepSeekForContent(actionType);
+                    result.sourceLabel = 'AI生成';
+                    result.isOffline = false;
+                    isModel = true;
+                } else {
+                    // 离线模式：使用模板
+                    await delay(500);
+                    result = generateOfflineContent(actionType);
+                    result.sourceLabel = '（离线演示模板）';
+                    result.isOffline = true;
+                }
+            } catch (error) {
+                console.error('生成内容失败', error);
+                // 调用失败降级到离线模板
+                await delay(300);
+                result = generateOfflineContent(actionType);
+                result.sourceLabel = '（离线演示模板）';
+                result.isOffline = true;
+            }
+
+            currentState.generatedText = result.text;
+            currentState.sourceLabel = result.sourceLabel;
+            currentState.isOffline = result.isOffline;
+
+            renderResult(result.text, result.sourceLabel);
+
+            // 写入生成记录
+            const recordId = 'rec_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            currentRecordId = recordId;
+            addHistoryRecord({
+                id: recordId,
+                timestamp: Date.now(),
+                merchantName,
+                industry,
+                contentType,
+                style,
+                channel,
+				targetLang,
+                wordCount,
+                textPreview: result.text,
+                isModel: isModel,
+                feedbackStatus: 'pending'
+            });
+        }
+
+        // 获取单选卡片组当前选中的值
+        function getActiveValue(groupId) {
+            const group = document.getElementById(groupId);
+            const active = group.querySelector('.radio-card.active');
+            return active ? active.dataset.value : '';
+        }
+
+        // 显示加载状态
+        function showLoading() {
+            document.getElementById('resultEmpty').style.display = 'none';
+            document.getElementById('resultContent').classList.remove('active');
+            document.getElementById('resultLoading').classList.add('active');
+        }
+
+        // 渲染生成结果
+        function renderResult(text, sourceLabel) {
+            document.getElementById('resultLoading').classList.remove('active');
+            document.getElementById('resultContent').classList.add('active');
+            document.getElementById('resultText').textContent = text;
+            document.getElementById('resultSource').textContent = sourceLabel;
+
+            // 重置采纳/拒绝按钮
+            resetFeedbackButtons();
+        }
+
+        // 重置采纳/拒绝按钮状态
+        function resetFeedbackButtons() {
+            const adoptBtn = document.getElementById('adoptBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+
+            adoptBtn.className = 'btn btn-outline';
+            adoptBtn.innerHTML = '<span>✓</span><span>采纳</span>';
+            adoptBtn.disabled = false;
+
+            rejectBtn.className = 'btn btn-outline';
+            rejectBtn.innerHTML = '<span>✕</span><span>拒绝</span>';
+            rejectBtn.disabled = false;
+        }
+
+        // ========== 在线模式：调用 DeepSeek ==========
+
+        async function callDeepSeekForContent(actionType) {
+            const systemPrompt = '你是跨境电商品牌的内容营销专家，擅长多语言商品文案与社媒种草内容。严格按照用户要求的目标语言、内容类型、风格、渠道、字数生成。';
+            const userPrompt = buildContentPrompt(actionType);
+
+            const rawText = await callDeepSeek(systemPrompt, userPrompt);
+            return { text: rawText.trim() };
+        }
+
+        // 构建内容生成 Prompt（含 Few-shot 示例）
+        function buildContentPrompt(actionType) {
+            const { merchantName, industry, sellingPoints, contentType, style, channel, targetLang, wordCount} = currentState;
+
+           let prompt = `请为以下商家生成${contentType}。\n`;
+            prompt += `商家信息：名称${merchantName}，行业${industry}，卖点${sellingPoints || '无'}。\n`;
+            prompt += `目标语言：${targetLang || '中文'}；风格：${style}；渠道：${channel}；字数：约${wordCount}字。\n\n`;
+
+            prompt += '风格要求：\n';
+            prompt += '- 正式：专业稳重，突出品质和信任\n';
+            prompt += '- 活泼：轻松有趣，口语化，可用emoji\n';
+            prompt += '- 小红书：种草语气，带#话题标签，强调体验感\n';
+            prompt += '- 朋友圈：简短亲切，像朋友推荐\n\n';
+
+            prompt += "示例（活泼风格营销文案）：\n";
+            prompt += "'🍜 老王家牛肉面，现熬骨汤每天清晨开锅！招牌牛肉面第二碗半价，就在本周～ #本地美食 #牛肉面'\n\n";
+
+            // 追加操作指令
+            if (actionType === 'polish') {
+                prompt += '请润色得更吸引人。';
+            } else if (actionType === 'lengthen') {
+                prompt += `请扩充到约${Math.round(wordCount * 1.5)}字。`;
+            } else if (actionType === 'shorten') {
+                prompt += `请精简到约${Math.round(wordCount * 0.5)}字。`;
+            }
+
+            prompt += '\n\n请直接输出文案，不要解释。';
+            return prompt;
+        }
+
+        // 通用 DeepSeek API 调用（OpenAI 兼容格式）
+        async function callDeepSeek(systemPrompt, userPrompt) {
+            const response = await fetch(`${currentSettings.apiUrl}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${currentSettings.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: currentSettings.modelName,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt }
+                    ],
+                    temperature: currentSettings.temperature,
+                    max_tokens: currentSettings.maxTokens
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`API请求失败: ${response.status} ${errorText}`);
+            }
+
+            const data = await response.json();
+            if (data.choices && data.choices[0] && data.choices[0].message) {
+                return data.choices[0].message.content;
+            }
+            throw new Error('API返回格式异常');
+        }
+
+        // ========== 离线模式：模板匹配与处理 ==========
+
+        // 多语言离线模板（选择非中文时直接输出对应语言）
+        const LANG_FALLBACK_TEMPLATES = {
+            '英语': '{brand} | {sellingPoints} | Free worldwide shipping, order now!',
+            '日语': '{brand}｜{sellingPoints}｜世界配送対応、今すぐご注文ください。',
+            '阿拉伯语': '{brand} | {sellingPoints} | شحن عالمي مجاني، اطلب الآن!',
+            '马来语': '{brand} | {sellingPoints} | Penghantaran seluruh dunia, pesan sekarang!',
+            '泰语': '{brand} | {sellingPoints} | จัดส่งทั่วโลก สั่งเลยวันนี้!',
+            '西班牙语': '{brand} | {sellingPoints} | Envío mundial gratis, ¡pide ahora!'
+        };
+
+        function generateOfflineContent(actionType) {
+            const { merchantName, industry, sellingPoints, style, targetLang } = currentState;
+
+            // 非中文：直接使用多语言模板
+            if (targetLang && targetLang !== '中文') {
+                let langTemplate = LANG_FALLBACK_TEMPLATES[targetLang] || LANG_FALLBACK_TEMPLATES['英语'];
+                let text = langTemplate
+                    .replace(/{brand}/g, merchantName)
+                    .replace(/{sellingPoints}/g, sellingPoints || 'Quality products');
+                if (actionType === 'lengthen') {
+                    text += ' More styles available, check our website!';
+                } else if (actionType === 'shorten') {
+                    text = text.slice(0, Math.floor(text.length / 2));
+                }
+                return { text };
+            }
+
+            // 中文：使用当前行业在模板库中“已选中”的文案
+
+            // 使用当前行业在模板库中“已选中”的文案
+            const industryData = currentTemplates[industry] || currentTemplates['其他'];
+            const selectedIndex = industryData.selectedIndex || 0;
+            let template = industryData.templates[selectedIndex];
+
+            // 选中文案为空时，按所选风格兜底
+            if (!template || !template.trim()) {
+                template = STYLE_FALLBACK_TEMPLATES[style] || STYLE_FALLBACK_TEMPLATES['活泼'];
+            }
+
+            // 替换模板变量
+            let text = template
+                .replace(/{店名}/g, merchantName)
+                .replace(/{卖点}/g, sellingPoints || '品质保证');
+
+            // 离线模式下对 重新生成/润色/加长/缩短 做简单处理
+            if (actionType === 'lengthen') {
+                text += ' 到店还有更多惊喜，欢迎光临！';
+            } else if (actionType === 'shorten') {
+                text = text.slice(0, Math.floor(text.length / 2));
+            }
+            // 重新生成 / 润色：离线模式下直接返回原模板
+
+            return { text };
+        }
+
+        // ========== 结果操作：重新生成 / 润色 / 加长 / 缩短 ==========
+
+        function handleAction(actionType) {
+            // 如果还没有生成过内容，先走一次完整生成
+            if (!currentState.generatedText) {
+                generateContent(actionType);
+                return;
+            }
+
+            // 已经有内容，基于当前状态执行操作
+            generateContent(actionType);
+        }
+
+        // ========== 采纳 / 拒绝交互 ==========
+
+        function adoptContent() {
+            const adoptBtn = document.getElementById('adoptBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+
+            // 按钮变绿色“已采纳”
+            adoptBtn.className = 'btn btn-success';
+            adoptBtn.innerHTML = '<span>✓</span><span>已采纳</span>';
+            adoptBtn.disabled = true;
+            rejectBtn.disabled = true;
+
+            // 同步更新生成记录
+            if (currentRecordId) {
+                updateHistoryRecord(currentRecordId, { feedbackStatus: 'adopted' });
+            }
+
+            // 采纳率视觉反馈
+            const statEl = document.getElementById('statAdoption');
+            statEl.classList.remove('metric-bump');
+            void statEl.offsetWidth; // 触发重绘
+            statEl.classList.add('metric-bump');
+        }
+
+        function rejectContent() {
+            const adoptBtn = document.getElementById('adoptBtn');
+            const rejectBtn = document.getElementById('rejectBtn');
+
+            // 按钮变灰色“已忽略”
+            rejectBtn.className = 'btn btn-gray';
+            rejectBtn.innerHTML = '<span>✕</span><span>已忽略</span>';
+            rejectBtn.disabled = true;
+            adoptBtn.disabled = true;
+
+            // 同步更新生成记录
+            if (currentRecordId) {
+                updateHistoryRecord(currentRecordId, { feedbackStatus: 'rejected' });
+            }
+        }
+
+        // ========== 生成记录展示 ==========
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            const records = loadHistory();
+
+            if (records.length === 0) {
+                container.innerHTML = '<div class="history-empty">暂无生成记录</div>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'history-table';
+
+            const thead = document.createElement('thead');
+            thead.innerHTML = `
+                <tr>
+                    <th>时间</th>
+                    <th>商家</th>
+                    <th>行业</th>
+                    <th>类型</th>
+                    <th>风格</th>
+                    <th>渠道</th>
+					<th>语言</th>
+                    <th>模型</th>
+                    <th>反馈</th>
+                    <th>文案预览</th>
+                </tr>
+            `;
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            records.forEach(record => {
+                const tr = document.createElement('tr');
+                const time = new Date(record.timestamp).toLocaleString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const statusClass = record.feedbackStatus;
+                const statusText = {
+                    pending: '待反馈',
+                    adopted: '已采纳',
+                    rejected: '已忽略'
+                }[record.feedbackStatus];
+
+                tr.innerHTML = `
+                    <td>${time}</td>
+                    <td>${escapeHtml(record.merchantName)}</td>
+                    <td>${escapeHtml(record.industry)}</td>
+                    <td>${escapeHtml(record.contentType)}</td>
+                    <td>${escapeHtml(record.style)}</td>
+                    <td>${escapeHtml(record.channel)}</td>
+					<td>${escapeHtml(record.targetLang || '中文')}</td>
+                    <td>${record.isModel ? '是' : '否'}</td>
+                    <td><span class="history-status ${statusClass}">${statusText}</span></td>
+                    <td><div class="history-text-preview" title="${escapeHtml(record.textPreview)}">${escapeHtml(record.textPreview)}</div></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+
+            container.innerHTML = '';
+            container.appendChild(table);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========== 指标计算 ==========
+
+        function updateMetricsFromHistory() {
+            const records = loadHistory();
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            // 本月生成量：按当前年月过滤
+            const monthlyRecords = records.filter(r => {
+                const d = new Date(r.timestamp);
+                return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+            });
+
+            let generated, adopted, adoptionRate, conversionRate;
+
+            if (monthlyRecords.length === 0) {
+                // 无真实记录时展示演示数据
+                generated = 156;
+                adoptionRate = 68;
+                conversionRate = 23;
+            } else {
+                generated = monthlyRecords.length;
+                adopted = monthlyRecords.filter(r => r.feedbackStatus === 'adopted').length;
+                adoptionRate = generated > 0 ? Math.round((adopted / generated) * 100) : 0;
+                // 演示环境无真实埋点数据，转化率为演示值
+                // 实际业务由内容追踪码回流计算，与采纳率相互独立
+                conversionRate = 23;
+            }
+
+            document.getElementById('statGenerated').textContent = generated;
+            document.getElementById('statAdoption').textContent = `${adoptionRate}%`;
+            document.getElementById('statConversion').textContent = `${conversionRate}%`;
+        }
+
+        // ========== 初始化 ==========
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            loadTemplates();
+            initRadioCards('contentTypeGroup', 'contentType');
+            initRadioCards('styleGroup', 'style');
+            renderHistory();
+            updateMetricsFromHistory();
+
+            // 初始化下拉框同步到 currentState
+            document.getElementById('industry').addEventListener('change', function() {
+                currentState.industry = this.value;
+            });
+            document.getElementById('channel').addEventListener('change', function() {
+                currentState.channel = this.value;
+            });
+            document.getElementById('wordCount').addEventListener('change', function() {
+                currentState.wordCount = parseInt(this.value, 10);
+            });
+            document.getElementById('targetLang').addEventListener('change', function() {
+                currentState.targetLang = this.value;
+            });
+
+            // 初始下拉值写入 currentState
+            currentState.industry = document.getElementById('industry').value;
+            currentState.channel = document.getElementById('channel').value;
+            currentState.targetLang = document.getElementById('targetLang').value;
+            currentState.wordCount = parseInt(document.getElementById('wordCount').value, 10);
+        });
+    </script>
+</body>
+</html>
